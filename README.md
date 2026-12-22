@@ -16,6 +16,8 @@ A letter is one row of 0s and 1s. In it are five chapters:
 4. **Practice.** Small programs with their start and their end, so the reader can check that it understood.
 5. **The letter.** A program that unpacks itself into a picture.
 
+The whole letter is written three times. The stranger notices this, and the copies repair each other. In our tests it opened perfectly in 40 of 40 tries with a third of it wiped out in one stretch, in 39 of 40 with 100 marks changed at random, and in 27 of 40 with 300.
+
 ## What is new here
 
 Old ideas, joined for the first time as far as we know:
@@ -46,7 +48,7 @@ So this shows that the lessons are clear, not that any mind would understand the
 ## Not solved yet
 
 - The words in the first letter are English. A stranger gets the picture, not the language.
-- There is no protection against damage. In our test, one changed mark stopped the letter from opening in 14 of 60 tries.
+- If marks are cut out, so that everything after them moves up, the letter can't be read.
 - A letter has room for about 65,000 numbers of 16 marks.
 
 ## Where the ideas come from

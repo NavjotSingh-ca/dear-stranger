@@ -14,6 +14,7 @@ try {
   } else if (what === "read" && from) {
     const n = (x) => x.toLocaleString("en"), text = readFileSync(!existsSync(from) && from === "letters/first.txt" ? new URL("../letters/first.txt", import.meta.url) : from, "utf8").replace(/\s/g, ""); if (/[^01]/.test(text)) throw new Error("A letter has only 0 and 1 in it");
     const r = readLetter([...text].map(Number), (step, f) => console.log({
+      copies: () => `Copies: the message is there ${f.copies === 1 ? "once" : f.copies + " times"}. ${n(f.repaired)} damaged marks repaired.`,
       rows: () => `Rows: every ${f.width} marks something repeats. ${f.data} columns carry the message.`, gaps: () => `Gaps: ${f.chapters.length} chapters, with ${f.chapters.join(", ")} examples.`,
       numbers: () => `Numbers: ${f.counting} rows of counting and ${f.adding} sums leave 1 way to read them.`, machine: () => `Machine: ${n(f.tried)} possible rules tried on ${f.examples} examples. ${f.count} fits.`,
       practice: () => `Practice: ${f.runs} small programs end exactly as shown.`, letter: () => `Letter: the program stops after ${n(f.steps)} steps.`, picture: () => `Picture: ${f.width} by ${f.height} dots.`,

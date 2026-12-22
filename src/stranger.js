@@ -4,6 +4,20 @@
 // What the stranger can do before it starts (ASSUMPTIONS in the README): see marks, notice what repeats, notice gaps,
 // calculate, and try out simple rules until one fits every example.
 
+/** Step 0: is the whole message there more than once? Then the copies can repair each other: most of them win. */
+export function findCopies(marks, { max = 9 } = {}) {
+  const n = marks.length, share = marks.reduce((a, b) => a + b, 0) / n, chance = share * share + (1 - share) * (1 - share); let best = { copies: 1, alike: 0 };
+  for (let k = 2; k <= max; k++) {
+    if (n % k) continue; const p = n / k; let sum = 0; // how alike all the copies are, above chance
+    for (let a = 0; a < k; a++) for (let b = a + 1; b < k; b++) { let same = 0; for (let i = 0; i < p; i++) same += marks[a * p + i] === marks[b * p + i] ? 1 : 0; sum += (same / p - chance) / (1 - chance); }
+    const alike = sum / ((k * (k - 1)) / 2); if (alike > 0.25 && alike > best.alike) best = { copies: k, alike };
+  }
+  if (best.copies === 1) return { copies: 1, repaired: 0, marks };
+  const k = best.copies, p = n / k, out = new Array(p); let repaired = 0;
+  for (let i = 0; i < p; i++) { let c = 0; for (let a = 0; a < k; a++) c += marks[a * p + i]; out[i] = c * 2 > k ? 1 : 0; if (c && c !== k) repaired++; }
+  return { copies: k, repaired, marks: out };
+}
+
 /** Step 1: how long is a row? The shortest length at which every row that has marks at all, has one in the same column. */
 export function findRows(marks, { max = 80 } = {}) {
   const n = marks.length; let w = 0, tried = 0;
@@ -131,7 +145,8 @@ export function run(rule, start, { limit = 4e8, size = 65536 } = {}) {
 
 /** Everything, from marks to picture. Calls tell(name, facts) after each step. */
 export function readLetter(marks, tell = () => {}) {
-  const r = findRows(marks); tell("rows", r);
+  const c = findCopies(marks); tell("copies", c);
+  const r = findRows(c.marks); tell("rows", r);
   const { chapters, sizes } = findGaps(r.rows); tell("gaps", { chapters: chapters.map((c) => c.length), sizes });
   const [counting, adding, steps, practice, letter] = chapters;
   const num = learnNumbers(counting, adding, r.data); if (num.fits.length !== 1) throw new Error(num.fits.length ? "The numbers can be read in more than one way" : "No way to read the numbers fits"); tell("numbers", { ...num, counting: counting.length, adding: adding.length });

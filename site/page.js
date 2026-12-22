@@ -14,12 +14,16 @@ $("#go").onclick = () => {
   $("#left").innerHTML = lessons.log.map((l, i) => `<div style="--r:${i + 1}"><dd>${n(l.readings)}</dd><dt>${l.examples ? `after ${l.examples} example${l.examples > 1 ? "s" : ""}` : "before the first example"}</dt></div>`).join("");
   $("#rule").textContent = "The rule: take the first number's place and the second number's place. Subtract what is in the first from what is in the second. If the result is zero or less, go where the third number says. Otherwise go on. That is a complete computer.";
   $("#practice").textContent = `${f.practice.runs} small programs show how they start and how they end. One of them works out 6 times 7. The stranger runs them all and gets the same endings, so it knows that it understood.`;
-  $("#opened").textContent = `The rest of the file is one big program. The stranger runs it for ${n(f.letter.steps)} steps, and it unpacks itself into this:`;
+  $("#opened").textContent = `The last chapter is one big program. The stranger runs it for ${n(f.letter.steps)} steps, and it unpacks itself into this:`;
   range.value = 8; show1(); let t = 8; const slide = () => { range.value = t; show1(); if (t++ < 18) setTimeout(slide, 260); }; calm ? ((range.value = 18), show1()) : setTimeout(slide, 700);
   new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { paint($("#letter"), r, true); o.disconnect(); } }, { threshold: 0.05 }).observe($("#letter")); plot($("#letter"), r.width, r.height, () => 0, PALE, INK);
   $("#s1").scrollIntoView({ behavior: calm ? "auto" : "smooth" });
 };
 const save = (blob, name) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5e3); };
+$("#hurt").onclick = () => {
+  const m = [...marks], len = Math.floor(m.length / 3), from = Math.floor(Math.random() * (m.length - len)); m.fill(0, from, from + len);
+  const cv = $("#burnt"), w = 720, h = Math.ceil(m.length / w); cv.hidden = false; plot(cv, w, h, (x, y) => m[y * w + x]); let r = null, fixed = 0; try { r = readLetter(m, (k, v) => { if (k === "copies") fixed = v.repaired; }); } catch { /* told below */ }
+  $("#healed").textContent = r ? `${n(len)} marks are gone. The stranger compared the copies, repaired ${n(fixed)} marks and read the letter again, above.` : "This time the stranger could not read it."; if (r) paint($("#letter"), r, true); };
 let mine = null;
 async function compose() {
   await document.fonts.load("600 20px Letter"); const W = 256, cv = document.createElement("canvas"), g = cv.getContext("2d", { willReadFrequently: true }), file = $("#f").files[0], font = "600 17px Letter, sans-serif"; g.font = font;
