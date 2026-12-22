@@ -20,3 +20,4 @@ test("the letter comes back from one sheet of paper: crooked, stained and torn",
   const flat = scan(0); assert.ok(flat.every((m, i) => m === (t[i] ?? 0))); for (const [deg, hurt] of [[1.3], [0, (u, v) => (Math.hypot(u - 300, v - 400) < 90 ? 0 : undefined)], [-0.5, (u, v) => (Math.hypot(u - 200, v - 700) < 60 ? 1 : undefined)], [0, (u, v) => (v > 500 && v < 520 ? 0 : undefined)], [0.8, (u, v) => (u + v > 1500 ? 0 : undefined)]]) assert.equal(readLetter(scan(deg, hurt)).bits.join(""), good);
   const pdf = sheetPdf(t); assert.ok(pdf.columns === s.columns && new TextDecoder("latin1").decode(pdf.pdf.slice(0, 8)) === "%PDF-1.4"); assert.throws(() => fromSheet({ width: 50, height: 50, dark: new Uint8Array(2500) }));
 });
+test("the length of a letter can't lead a reader to a wrong width", () => { const n = file("letters/first.txt", "utf8").length, p = n / 57; assert.ok(Number.isInteger(p)); for (let d = 2; d * d <= p; d++) assert.ok(p % d); });

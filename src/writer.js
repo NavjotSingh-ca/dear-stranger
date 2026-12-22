@@ -1,9 +1,10 @@
 // The writer: puts lessons, practice and a letter into rows of marks.
 import { letterProgram, runToEnd, step, assemble } from "./machine.js";
 export const BITS = 16;
-/** One row: a mark, a space, then 16 columns. The first two never change, so the reader can see where rows begin. */
-export const row = (x) => [1, 0, ...Array.from({ length: BITS }, (_, i) => (x >> (BITS - 1 - i)) & 1)];
-const amount = (n) => [1, 0, ...Array.from({ length: BITS }, (_, i) => (i < n ? 1 : 0))], GAP = new Array(BITS + 2).fill(0);
+/** One row: a mark, a space, 16 columns, and a space. The first two never change, so the reader can see where rows begin. 19 is a prime number,
+ *  and so is the number of rows in a copy: then the length of the file can only be divided by 3 and 19, and nobody is led to a wrong width. */
+export const row = (x) => [1, 0, ...Array.from({ length: BITS }, (_, i) => (x >> (BITS - 1 - i)) & 1), 0];
+const amount = (n) => [1, 0, ...Array.from({ length: BITS }, (_, i) => (i < n ? 1 : 0)), 0], WIDTH = BITS + 3, GAP = new Array(WIDTH).fill(0);
 
 /** Small programs with their start and their end, so the reader can check itself before the letter. */
 export function practice() {
@@ -27,6 +28,8 @@ export function writeLetter(words, lessons, { copies = 3, language = null } = {}
   chapter(lessons.steps.map((s) => { const m = Uint16Array.from(s.slice(1)), pc = step(m, s[0]); return [s.map(row), [row(pc), ...[...m].map(row)]]; }));
   chapter(practice().map((p) => p.map((x) => x.map(row))));
   if (language) for (const c of [language.pictures, language.changes, language.questions, language.names, language.message]) chapter(c.map(rowsOf));
-  chapter([[[row(0), ...code.map(row)], words.slice(0, 160).map(row)]]);
+  // The last part shows how the result begins. Show as much of it as makes the number of rows a prime number.
+  const prime = (n) => { for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return n > 1; }, before = out.length / WIDTH + (out.length ? 3 : 0) + 1 + code.length + 1 + 1; let show = Math.min(160, words.length); while (show < words.length && !prime(before + show)) show++;
+  chapter([[[row(0), ...code.map(row)], words.slice(0, show).map(row)]]);
   put(GAP); return Array.from({ length: copies }, () => out).flat();
 }

@@ -73,8 +73,13 @@ So this shows that the lessons are clear, not that any mind would understand the
 | Claude, in a new chat (22 December 2026) | Read everything: rows, numbers, the rule, the practice runs and the full picture |
 | ChatGPT, three tries (22 December 2026) | Not read. It noticed that rows of 36 and 72 marks show a pattern (the real length is 18), and said honestly that it had no answer |
 | Another AI (22 December 2026) | Wrong. It said the picture is 93 marks wide, which does not even divide the file |
+| Nemotron 3 Ultra, second version of the letter (22 December 2026) | Not read. It found the spacing of 18 marks and the three copies, then took the whole file for one picture of 729 by 810 |
+| Nemotron 3.5 Lightning, second version | Not read. It took the file for a picture of 729 by 810 |
+| Flint 1.1, second version | Not read. It looked at runs and row lengths, and gave up |
 
-Two things to keep in mind. The reader that succeeded belongs to the same family as the AI that helped write the letter, so they may think alike. And these AIs have read human books: they know what counting and computers are. They read the first version of the letter, without the words and with the message once instead of three times.
+Two things to keep in mind. The reader that succeeded belongs to the same family as the AI that helped write the letter, so they may think alike. And these AIs have read human books: they know what counting and computers are. The first three read the first version of the letter, without the words and with the message once instead of three times.
+
+**What we changed because of them.** The second version was 590,490 marks long, which happens to be 729 × 810. That looks like the size of a picture, and it led two readers away. The Arecibo message of 1974 had solved this: its length is a product of two primes, so there is almost nothing to choose from. Now a row has 19 marks and a copy has a prime number of rows. The first letter has 639,141 marks, which is 3 × 19 × 11,213.
 
 `tools/blind.mjs` runs this test with other models. It gives them the marks and a closed-off computer, and nothing else.
 

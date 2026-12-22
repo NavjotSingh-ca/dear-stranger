@@ -5,18 +5,18 @@ function wall() { const cv = $("#wall"), s = 5, w = Math.ceil(cv.clientWidth / s
 wall(); addEventListener("resize", wall);
 /** Marks as rows, side by side in as many strips as fit. */
 function strips(cv, width, from, rows) { const cell = 5, wide = Math.max(1, Math.floor(cv.parentElement.clientWidth / cell / (width + 4))), tall = Math.min(rows, 60); plot(cv, wide * (width + 4), tall, (x, y) => { const k = Math.floor(x / (width + 4)), c = x % (width + 4); return c < width && marks[from + ((k * tall + y) * width + c)]; }); cv.style.width = cv.width * cell + "px"; cv.style.maxWidth = "100%"; }
-const range = $("#s1 input"), show1 = () => { $("#s1 output").value = range.value; strips($("#s1 canvas"), +range.value, 18 * 330, 60); }; range.oninput = show1;
+const range = $("#s1 input"), show1 = () => { $("#s1 output").value = range.value; strips($("#s1 canvas"), +range.value, 19 * 330, 60); }; range.oninput = show1;
 function paint(cv, r, live) { const h = r.height; plot(cv, r.width, h, () => 0, PALE, INK); const g = cv.getContext("2d"), draw = (a, b) => { const im = g.createImageData(r.width, b - a); for (let i = 0; i < r.width * (b - a); i++) im.data.set([...(r.bits[a * r.width + i] ? PALE : INK), 255], i * 4); g.putImageData(im, 0, a); };
   if (!live || calm) return draw(0, h); let y = 0; const go = () => { const b = Math.min(h, y + 5); draw(y, b); y = b; if (y < h) requestAnimationFrame(go); }; go(); }
 $("#go").onclick = () => { read(); $("#s1").scrollIntoView({ behavior: calm ? "auto" : "smooth" }); };
 function read() {
   const f = {}, r = readLetter([...marks], (k, v) => (f[k] = v)); $("#steps").hidden = false; learn(r);
-  strips($("#s2 canvas"), 18, 0, 60);
+  strips($("#s2 canvas"), 19, 0, 60);
   $("#left").innerHTML = lessons.log.map((l, i) => `<div style="--r:${i + 1}"><dd>${n(l.readings)}</dd><dt>${l.examples ? `after ${l.examples} example${l.examples > 1 ? "s" : ""}` : "before the first example"}</dt></div>`).join("");
   $("#rule").textContent = "The rule: take the first number's place and the second number's place. Subtract what is in the first from what is in the second. If the result is zero or less, go where the third number says. Otherwise go on. That is a complete computer.";
   $("#practice").textContent = `${f.practice.runs} small programs show how they start and how they end. One of them works out 6 times 7. The stranger runs them all and gets the same endings, so it knows that it understood.`;
   $("#opened").textContent = `The last chapter is one big program. The stranger runs it for ${n(f.letter.steps)} steps, and it unpacks itself into this:`;
-  range.value = 8; show1(); let t = 8; const slide = () => { range.value = t; show1(); if (t++ < 18) setTimeout(slide, 260); }; calm ? ((range.value = 18), show1()) : setTimeout(slide, 700);
+  range.value = 8; show1(); let t = 8; const slide = () => { range.value = t; show1(); if (t++ < 19) setTimeout(slide, 260); }; calm ? ((range.value = 19), show1()) : setTimeout(slide, 700);
   new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { paint($("#letter"), r, true); o.disconnect(); } }, { threshold: 0.05 }).observe($("#letter")); plot($("#letter"), r.width, r.height, () => 0, PALE, INK);
 }
 // ---- Be the stranger: the same lessons, for a person ----
@@ -74,7 +74,7 @@ async function compose() {
 }
 $("#make").onclick = async () => { const m = $("#msg"); m.textContent = "Writing"; try { mine = writeLetter(await compose(), lessons); const r = readLetter(mine); $("#result").hidden = false; paint($("#mine"), r, true); m.textContent = `Your letter is ${n(mine.length)} marks long. The stranger just read it from the marks alone:`; } catch (e) { m.textContent = e.message + ". Try a shorter text or no picture."; } };
 $("#txt").onclick = () => save(new Blob([mine.join("")], { type: "text/plain" }), "letter.txt");
-$("#png").onclick = () => { const cv = document.createElement("canvas"), w = 18 * Math.max(1, Math.round(Math.sqrt(mine.length) / 18)), h = Math.ceil(mine.length / w); plot(cv, w, h, (x, y) => mine[y * w + x], [0, 0, 0], [255, 255, 255]); cv.toBlob((b) => save(b, "letter.png")); };
+$("#png").onclick = () => { const cv = document.createElement("canvas"), w = 19 * Math.max(1, Math.round(Math.sqrt(mine.length) / 19)), h = Math.ceil(mine.length / w); plot(cv, w, h, (x, y) => mine[y * w + x], [0, 0, 0], [255, 255, 255]); cv.toBlob((b) => save(b, "letter.png")); };
 const paper = (marks) => save(new Blob([sheetPdf(marks).pdf], { type: "application/pdf" }), "letter.pdf"); $("#paper").onclick = () => paper(mine); $("#firstpdf").onclick = () => paper([...first].map(Number));
 new IntersectionObserver((e, o) => { if (e.some((x) => x.isIntersecting)) { o.disconnect(); const s = toSheet([...first].map(Number)); plot($("#page"), s.width, s.height, (x, y) => s.dots[y * s.width + x], [0, 0, 0], [255, 255, 255]); } }, { rootMargin: "400px" }).observe($("#sheet"));
 $("#first").onclick = () => save(new Blob([first], { type: "text/plain" }), "letter.txt");

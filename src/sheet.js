@@ -1,7 +1,7 @@
 // The whole letter on one sheet of paper. Every row of the letter is a row of dots, and the rows stand under each other in columns,
 // from left to right. The number of columns can't be divided by 3, so the three copies of a letter stand at different heights, and a tear across
 // the page does not hit the same place in all of them. The first mark of a row is almost always there, so each column has a dark line on its left side.
-const ROW = 18, STEP = ROW + 3;
+const ROW = 19, STEP = ROW + 2;
 
 /** Lay the marks out in columns, for a sheet of paper that is `tall` times as high as it is wide. */
 export function toSheet(marks, tall = 277 / 190) {
