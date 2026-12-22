@@ -76,10 +76,12 @@ So this shows that the lessons are clear, not that any mind would understand the
 | Nemotron 3 Ultra, second version of the letter (22 December 2026) | Not read. It found the spacing of 18 marks and the three copies, then took the whole file for one picture of 729 by 810 |
 | Nemotron 3.5 Lightning, second version | Not read. It took the file for a picture of 729 by 810 |
 | Flint 1.1, second version | Not read. It looked at runs and row lengths, and gave up |
+| Flint 1.1, third version (22 December 2026) | Not read, but closer. It found the three equal copies and measured that the marks repeat every 19. Then it sent an empty answer, and our test wrongly stopped there |
+| Nemotron 3 Ultra and Nemotron 3.5 Lightning, third version | Not read. Both drew the whole file as one picture of about 799 by 799 |
 
 Two things to keep in mind. The reader that succeeded belongs to the same family as the AI that helped write the letter, so they may think alike. And these AIs have read human books: they know what counting and computers are. The first three read the first version of the letter, without the words and with the message once instead of three times.
 
-**What we changed because of them.** The second version was 590,490 marks long, which happens to be 729 × 810. That looks like the size of a picture, and it led two readers away. The Arecibo message of 1974 had solved this: its length is a product of two primes, so there is almost nothing to choose from. Now a row has 19 marks and a copy has a prime number of rows. The first letter has 639,141 marks, which is 3 × 19 × 11,213.
+**What we changed because of them.** The second version was 590,490 marks long, which happens to be 729 × 810. That looks like the size of a picture, and it led two readers away. The Arecibo message of 1974 had solved this: its length is a product of two primes, so there is almost nothing to choose from. Now a row has 19 marks and a copy has a prime number of rows. The first letter has 639,141 marks, which is 3 × 19 × 11,213. This third version helped one of three readers. The other two simply took the square root of the length. Our question had also told them to "save the result as a picture", which may have pushed them that way, so we changed that too.
 
 `tools/blind.mjs` runs this test with other models. It gives them the marks and a closed-off computer, and nothing else.
 

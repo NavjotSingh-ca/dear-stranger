@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, existsSync, readdi
 import { readPng } from "../bin/png.mjs";
 const KEY = process.env.OPENROUTER_API_KEY, API = "https://openrouter.ai/api/v1", TURNS = +(process.env.TURNS ?? 25), MINUTES = +(process.env.MINUTES ?? 35), wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
 if (!KEY) { console.error("Set OPENROUTER_API_KEY first"); process.exit(1); }
-const TASK = `The file letter.txt is one message, written as 0 and 1. Nobody will tell you anything about it, and there is nothing to look up. Work out from the marks alone what it says, and save the result as a picture: result.png, black and white, one pixel per dot.
+const TASK = `The file letter.txt is one message, written as 0 and 1. Nobody will tell you anything about it, and there is nothing to look up. Work out from the marks alone what it says. If you find a picture in it, save that picture as result.png, black and white, one pixel per dot.
 
 You have a computer without internet. To use it, reply with one block that starts with \`\`\`python and ends with \`\`\`. It runs in the folder with letter.txt, and you get back what it prints (at most 6000 characters). Files you save stay there; variables do not. numpy and pillow are installed. Each run may take 2 minutes. You have ${TURNS} turns. When you are finished, or can get no further, reply without a code block: say what the message is and how you worked it out. Do not guess: say what you could not find out.`;
 const truth = readPng(readFileSync("letters/first.png"));
@@ -27,8 +27,9 @@ for (const model of models) {
   const messages = [{ role: "user", content: TASK }]; const until = Date.now() + MINUTES * 60000; let end = "ran out of turns", turn = 0;
   for (; turn < TURNS; turn++) {
     const said = await ask(model, messages, until); if (said === null) { end = Date.now() >= until ? `ran out of time (${MINUTES} minutes)` : "the model stopped answering"; break; }
-    messages.push({ role: "assistant", content: said }); const code = said.match(/```python\s*\n([\s\S]*?)```/)?.[1]; console.log(`--- turn ${turn + 1}\n${said.slice(0, 1500)}`);
-    if (!code) { end = "finished"; break; }
+    messages.push({ role: "assistant", content: said }); const code = said.match(/```(?:python|py)?[ \t]*\n?([\s\S]*?)```/)?.[1]; console.log(`--- turn ${turn + 1}\n${said.slice(0, 1500)}`);
+    if (code === undefined) { end = "finished"; break; }
+    if (!code.trim()) { messages.push({ role: "user", content: `The block was empty, so nothing ran.\n\n${TURNS - turn - 1} turns left.` }); continue; }
     writeFileSync(join(dir, "step.py"), code); const r = spawnSync("docker", ["run", "--rm", "--network", "none", "--memory", "2g", "--cpus", "2", "--pids-limit", "100", "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "-v", dir + ":/work", "-w", "/work", "blind", "timeout", "120", "python3", "step.py"], { encoding: "utf8", timeout: 150000, maxBuffer: 2e7, env: { PATH: process.env.PATH } });
     let out = (r.stdout ?? "") + (r.stderr ? "\n" + r.stderr.slice(-1500) : ""); if (r.status === 124) out += "\n(stopped after 2 minutes)"; if (out.length > 6000) out = out.slice(0, 3500) + "\n(...)\n" + out.slice(-2400); messages.push({ role: "user", content: `${out || "(nothing printed)"}\n\n${TURNS - turn - 1} turns left.` }); console.log("   printed:", out.slice(0, 500));
   }
