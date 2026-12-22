@@ -133,12 +133,29 @@ export function sameMeaning(list, says, views, pairs) {
   return [...groups.values()].map((g) => g.sort((a, b) => a.name.length - b.name.length));
 }
 
+/** Words explained with words: "child means small person". One word stands in all explanations; what it does is shown by a few pictures. */
+const EXPLAIN = { "all that follows, together": (fs) => (t, s) => fs.every((f) => f(t, s)), "any of what follows": (fs) => (t, s) => fs.some((f) => f(t, s)), "none of what follows": (fs) => (t, s) => !fs.some((f) => f(t, s)), "not all of what follows": (fs) => (t, s) => !fs.every((f) => f(t, s)), "the first word that follows": (fs) => fs[0], "the last word": (fs) => fs.at(-1), "all but the last word": (fs) => (t, s) => fs.slice(0, -1).every((f) => f(t, s)), "all but the first word": (fs) => (t, s) => fs.slice(1).every((f) => f(t, s)), "exactly one of what follows": (fs) => (t, s) => fs.filter((f) => f(t, s)).length === 1 };
+export function learnNames(explanations, examples, learned, tell = () => {}) {
+  const { words, ways } = learned, unknown = (s) => s.filter((w) => w >= 1000 && !words.has(w)), everywhere = unknown(explanations[0]).filter((w) => explanations.every((e) => e.includes(w)));
+  if (everywhere.length !== 1) throw new Error("It is not clear which word means \"means\""); const means = everywhere[0], fits = [];
+  for (const how in EXPLAIN) {
+    const ws = new Map(words); let ok = true; for (const e of explanations) { const at = e.indexOf(means), rest = e.slice(at + 1); if (at !== 1 || !rest.length || !rest.every((w) => ws.get(w)?.sort === "test")) { ok = false; break; } ws.set(e[0], { sort: "test", name: "explained", f: EXPLAIN[how](rest.map((w) => ws.get(w).f)) }); }
+    if (ok && examples.every((e) => holds(e.sentence, e.yes, ws, ways) === true && holds(e.sentence, e.no, ws, ways) === false)) fits.push({ how, ws });
+  }
+  tell({ word: means, tried: Object.keys(EXPLAIN).length, left: fits.length, names: fits.map((f) => f.how), examples: examples.length }); if (fits.length !== 1) throw new Error(fits.length ? "It is not clear how words explain words" : "The explanations do not fit the pictures");
+  for (const e of explanations) { words.set(e[0], fits[0].ws.get(e[0])); learned.book.push({ word: e[0], sort: "test", name: "explained", by: e.slice(2), tried: 0, examples: examples.filter((x) => x.sentence.includes(e[0])).length }); }
+  learned.means = means; learned.how = fits[0].how; return learned;
+}
+
 /** The stranger's own drawing of a sentence: put together things it has seen, until the sentence is true. As few things as possible. */
 export function imagine(sentence, learned, sprites, { W = 16, H = 22, seed = 1, tries = 60000, pair = false } = {}) {
   let s = seed; const rnd = (n) => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return Math.floor((s / 2 ** 32) * n); };
   const draw = (list) => { const p = Array.from({ length: H }, () => new Array(W).fill(0)); for (const o of list) o.s.forEach((r, y) => r.forEach((v, x) => { if (v) p[o.y + y][o.x + x] = 1; })); return p; };
   const clash = (list) => { const p = Array.from({ length: H }, () => new Array(W).fill(0)); for (const [i, o] of list.entries()) for (let y = 0; y < o.s.length; y++) for (let x = 0; x < o.s[0].length; x++) if (o.s[y][x]) for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const q = p[o.y + y + a]?.[o.x + x + b]; if (q && q !== i + 1) return true; if (!a && !b) p[o.y + y][o.x + x] = i + 1; } return false; };
-  const one = () => { const q = sprites[rnd(sprites.length)]; return { s: q, x: rnd(W - q[0].length + 1), y: rnd(H - q.length + 1) }; }, kinds = [...learned.kinds];
+  // start from things that match a part of the sentence, such as "small person"
+  const groups = [[]]; for (const w of sentence) { const m = learned.words.get(w); if (m?.sort === "test") groups.at(-1).push(m.f); else if (groups.at(-1).length) groups.push([]); }
+  const suit = groups.filter((g) => g.length).map((g) => sprites.filter((q) => { const v = Object.assign(see(draw([{ s: q, x: (W - q[0].length) >> 1, y: (H - q.length) >> 1 }]), [...learned.kinds]), { W, H }); return v.length === 1 && g.every((f) => f(v[0], v)); })).filter((l) => l.length);
+  const one = (_, i) => { const l = suit.length && rnd(8) ? suit[(i ?? 0) % suit.length] : sprites, q = l[rnd(l.length)]; return { s: q, x: rnd(W - q[0].length + 1), y: rnd(H - q.length + 1) }; }, kinds = [...learned.kinds];
   for (let n = 1; n < 10; n++) for (let k = 0; k < tries / 9; k++) {
     const list = Array.from({ length: n }, one); if (clash(list)) continue; const a = draw(list); if (!pair) { const v = see(a, kinds); Object.assign(v, { W, H }); if (holds(sentence, v, learned.words, learned.ways)) return { pic: a, things: n }; continue; }
     const after = list.map((o) => ({ ...o })), what = rnd(4), i = rnd(n); if (what === 0) after.splice(i, 1); else if (what === 1) { after[i].x += rnd(9) - 4; after[i].y += rnd(9) - 4; } else if (what === 2) { const q = sprites[rnd(sprites.length)]; after[i] = { s: q, x: Math.round(list[i].x + (list[i].s[0].length - q[0].length) / 2), y: Math.round(list[i].y + (list[i].s.length - q.length) / 2) }; } else { const o = after[i]; list.splice(i, 1); void o; }
@@ -148,12 +165,14 @@ export function imagine(sentence, learned, sprites, { W = 16, H = 22, seed = 1, 
 }
 
 /** All chapters of words: pictures, changes, questions, message. ex: examples as parts, each part a list of rows of marks; value: gives the number of a row. */
-export function understand({ pictures, changes: moving, questions, message }, value, tell = () => {}) {
+export function understand({ pictures, changes: moving, questions, names = [], message }, value, tell = () => {}) {
   const kinds = [], scene = (part) => Object.assign(see(part, kinds), { W: part[0].length, H: part.length }), say = (part) => part.map(value);
   const A = pictures.map(([s, y, n]) => ({ sentence: say(s), yes: scene(y), no: scene(n) })), B = moving.map(([s, a, b, c, d]) => ({ sentence: say(s), yes: pairUp(scene(a), scene(b)), no: pairUp(scene(c), scene(d)) }));
   const Q = questions.map((q) => ({ sentence: say(q[0]), options: q.slice(1, -1).map(scene), answer: value(q.at(-1)[0]) })), views = [...A, ...B].flatMap((e) => [e.yes, e.no]).concat(Q.flatMap((q) => q.options)), scenes = views.flatMap((v) => (v.pairs ? [v.before, v.after] : [v]));
+  const N = names.filter((e) => e.length > 1).map(([s, y, n]) => ({ sentence: say(s), yes: scene(y), no: scene(n) })), told = names.filter((e) => e.length === 1).map(([s]) => say(s));
   const learned = learnWords([...A, ...B], tools(kinds, scenes), views, tell); learned.kinds = kinds;
   const answers = Q.map((q) => { const yes = q.options.map((o, i) => (holds(q.sentence, o, learned.words, learned.ways) ? i + 1 : 0)).filter(Boolean); return yes.length === 1 ? yes[0] : 0; }); tell({ questions: Q.length, right: answers.filter((a, i) => a === Q[i].answer).length });
+  if (told.length) learnNames(told, N, learned, tell);
   const sprites = [...new Map(scenes.flat().map((t) => [JSON.stringify(t.sprite), t.sprite])).values()];
   return { ...learned, sprites, questions: Q.length, right: answers.filter((a, i) => a === Q[i].answer).length, message: message.map(([s]) => say(s)) };
 }

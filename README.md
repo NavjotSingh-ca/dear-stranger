@@ -14,10 +14,11 @@ A letter is one row of 0s and 1s. In it are these chapters:
 2. **Sums.** They leave only one way to read the numbers.
 3. **One rule.** Small lists of numbers, before and after one step of a very simple machine.
 4. **Practice.** Small programs with their start and their end, so the reader can check that it understood.
-5. **Words.** Sentences with pictures: one picture fits, the other does not. This teaches 20 words, such as *person*, *inside*, *not* and *becomes*, and how to put them together. Then come questions to check it, and a message in the new words.
-6. **The letter.** A program that unpacks itself into a picture.
+5. **Words.** Sentences with pictures: one picture fits, the other does not. This teaches 20 words, such as *person*, *inside*, *not* and *becomes*, and how to put them together. Then come questions to check it.
+6. **Words from words.** "Child means small person." Five more words are explained with words, three of them without any picture. Then comes a short story in the new words: *sun above world. child comes. child above world. child inside house. child grows. adult and 1 child. adult goes. adult ends. child comes.*
+7. **The letter.** A program that unpacks itself into a picture.
 
-The whole letter is written three times. The stranger notices this, and the copies repair each other. In our tests it opened perfectly in 40 of 40 tries with a third of it wiped out in one stretch, in 39 of 40 with 100 marks changed at random, and in 30 of 40 with 300.
+The whole letter is written three times. The stranger notices this, and the copies repair each other. In our tests it opened perfectly in 40 of 40 tries with a third of it wiped out in one stretch, and in 40 of 40 with 100 marks changed at random. With 300 changed marks, the picture and all the words survived in 31 of 40.
 
 ## What is new here
 
@@ -69,7 +70,7 @@ Two things to keep in mind. The reader that succeeded belongs to the same family
 
 ## Not solved yet
 
-- The big letter is in English, which the stranger can't read. Its 20 words are about shapes, places and simple changes. "Why" and "hope" are far away.
+- The big letter is in English, which the stranger can't read. Its 25 words are about shapes, places and simple changes. "Why" and "hope" are far away.
 - If marks are cut out, so that everything after them moves up, the letter can't be read.
 - A letter has room for about 65,000 numbers of 16 marks.
 

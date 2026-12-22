@@ -3,7 +3,10 @@ export const W = 16, H = 22;
 const FORMS = { circle: [".###.", "#####", "#####", "#####", ".###."], square: ["#####", "#####", "#####", "#####", "#####"], triangle: ["..#..", ".###.", "#####"], person: [".#.", "###", ".#.", ".#.", "#.#"] };
 /** The words, in the order in which they are taught. In the file, a word is only a number. */
 export const VOCABULARY = ["circle", "square", "triangle", "person", "big", "small", "full", "empty", "not", "and", "above", "below", "left of", "right of", "inside", "comes", "ends", "grows", "goes", "becomes"];
-export const code = (w) => (typeof w === "number" ? w : 0x8001 + VOCABULARY.indexOf(w)), word = (n) => (n < 1000 ? n : VOCABULARY[n - 0x8001]);
+/** Words that are explained with other words. The first one is the word for "means". */
+export const NAMES = { child: ["small", "person"], house: ["big", "empty", "square"], adult: ["big", "person"], sun: ["big", "full", "circle"], world: ["big", "empty", "circle"] };
+const ALL = [...VOCABULARY, "means", ...Object.keys(NAMES)];
+export const code = (w) => (typeof w === "number" ? w : 0x8001 + ALL.indexOf(w)), word = (n) => (n < 1000 ? n : ALL[n - 0x8001]);
 export function sprite({ kind, big, empty }) {
   const f = FORMS[kind].map((r) => [...r].map((c) => +(c === "#"))), s = big ? 2 : 1, o = Array.from({ length: f.length * s }, (_, y) => Array.from({ length: f[0].length * s }, (_, x) => f[(y / s) | 0][(x / s) | 0]));
   return empty ? o.map((r, y) => r.map((v, x) => +(v && !(o[y - 1]?.[x] && o[y + 1]?.[x] && o[y][x - 1] && o[y][x + 1])))) : o;
@@ -18,7 +21,7 @@ export function possible(list) {
 }
 const inside = (a, b) => { const p = box(a), q = box(b); return p.x0 > q.x0 && p.x1 < q.x1 && p.y0 > q.y0 && p.y1 < q.y1; };
 const REL = { above: (a, b) => box(a).y1 < box(b).y0, below: (a, b) => box(a).y0 > box(b).y1, "left of": (a, b) => box(a).x1 < box(b).x0, "right of": (a, b) => box(a).x0 > box(b).x1, inside: (a, b) => b.empty && inside(a, b) };
-const IS = { big: (o) => o.big, small: (o) => !o.big, full: (o) => !o.empty, empty: (o) => o.empty }, is = (o, ws) => ws.every((w) => (IS[w] ? IS[w](o) : o.kind === w));
+const IS = { big: (o) => o.big, small: (o) => !o.big, full: (o) => !o.empty, empty: (o) => o.empty }, is = (o, ws) => ws.every((w) => (NAMES[w] ? is(o, NAMES[w]) : IS[w] ? IS[w](o) : o.kind === w));
 const center = (o) => { const b = box(o); return [b.x0 + b.x1, b.y0 + b.y1].join(); };
 /** What we mean by a sentence. scene: a list of things, or { before, after } where the same thing has the same id. */
 export function isTrue(s, scene) {

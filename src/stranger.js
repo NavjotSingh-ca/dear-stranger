@@ -160,8 +160,8 @@ export function readLetter(marks, tell = () => {}) {
   const out = o.memory.slice(from, o.top); tell("letter", { steps: o.steps, ms: Date.now() - t0, words: out.length });
   const bits = []; for (const x of out) { let rest = x; const byWorth = num.worth.map((w, i) => [w, i]).sort((a, b) => b[0] - a[0]), row = new Array(r.data).fill(0); for (const [w, i] of byWorth) if (rest >= w) { row[i] = 1; rest -= w; } bits.push(...row); }
   const pic = pictureWidth(bits, r.data); tell("picture", pic);
-  const [pictures, changes, questions, message] = more; // chapters about words, if there are any: see understand.js
-  return { ...pic, bits, rule: passing[0], left: mac.count, value: val, language: more.length === 4 ? { pictures, changes, questions, message } : null };
+  const [pictures, changes, questions, names, message] = more; // chapters about words, if there are any: see understand.js
+  return { ...pic, bits, rule: passing[0], left: mac.count, value: val, language: more.length === 5 ? { pictures, changes, questions, names, message } : null };
 }
 /** Step 6: the result is marks again. How wide is it? Rows of a picture look like the row above, so try each width. */
 export function pictureWidth(bits, unit) {
