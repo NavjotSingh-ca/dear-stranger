@@ -3,7 +3,7 @@
 //   node tools/blind.mjs [model:free ...]
 import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, existsSync, readdirSync, copyFileSync, chmodSync } from "node:fs"; import { spawnSync } from "node:child_process"; import { tmpdir } from "node:os"; import { join } from "node:path";
 import { readPng } from "../bin/png.mjs";
-const KEY = process.env.OPENROUTER_API_KEY, API = "https://openrouter.ai/api/v1", TURNS = +(process.env.TURNS ?? 25), MINUTES = +(process.env.MINUTES ?? 35), wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
+const KEY = process.env.OPENROUTER_API_KEY, API = "https://openrouter.ai/api/v1", TURNS = +(process.env.TURNS ?? 45), MINUTES = +(process.env.MINUTES ?? 60), wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
 if (!KEY) { console.error("Set OPENROUTER_API_KEY first"); process.exit(1); }
 const TASK = `The file letter.txt is one message, written as 0 and 1. Nobody will tell you anything about it, and there is nothing to look up. Work out from the marks alone what it says. If you find a picture in it, save that picture as result.png, black and white, one pixel per dot.
 
