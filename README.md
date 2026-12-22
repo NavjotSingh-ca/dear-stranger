@@ -72,8 +72,15 @@ So this shows that the lessons are clear, not that any mind would understand the
 
 ## Readers who were told nothing
 
+**It worked.** On 22 December 2026 we gave the fourth version of the letter to three fresh AIs, with nothing but the marks. One read everything: the picture, all 25 words, the questions, and the story at the end. It even said what it thinks the story means: "a life cycle (birth, growing up, a parent, leaving or dying, a new birth)". Another read the picture and left the words aside. The third did not get past the counting. [Their reports](readers/README.md) are here.
+
+This is not proof that anyone could read it. All three belong to the same family as the AI that helped write the letter, and AIs know human books. AIs from other makers have found the rows and the copies so far, but not the machine.
+
 | Reader | Result |
 | --- | --- |
+| Claude Opus 5.6, fourth version | Read everything, in 9 minutes: the picture with every dot right, 25 of 25 words, 8 of 8 questions, and the story |
+| Claude Sonnet, fourth version | Read the picture with every dot right, in under 4 minutes. Did not try the words |
+| Claude Sonnet, fourth version, another try | Not read. Rows, copies, counting and the kinds of pictures |
 | Claude Sonnet, third version, told nothing (22 December 2026) | Partly. It found the rows of 19, the three copies, the counting, the sums and the small pictures. It did not see that the third chapter shows a machine, so it could not open the letter, and said so |
 | Claude Haiku, third version, told nothing | It found the rows of 19 and saw circles, squares, triangles and stick figures. It got no further, and said so |
 | Claude, in a new chat, first version (22 December 2026) | Read everything: rows, numbers, the rule, the practice runs and the full picture |
@@ -84,8 +91,9 @@ So this shows that the lessons are clear, not that any mind would understand the
 | Flint 1.1, second version | Not read. It looked at runs and row lengths, and gave up |
 | Flint 1.1, third version (22 December 2026) | Not read, but closer. It found the three equal copies and measured that the marks repeat every 19. Then it sent an empty answer, and our test wrongly stopped there |
 | Nemotron 3 Ultra and Nemotron 3.5 Lightning, third version | Not read. Both drew the whole file as one picture of about 799 by 799 |
+| Nemotron 3 Ultra and Flint 1.1, third version, with a fairer question | Not read, but both found the right shape: three copies of 11,213 rows of 19 |
 
-Two things to keep in mind. The reader that succeeded belongs to the same family as the AI that helped write the letter, so they may think alike. And these AIs have read human books: they know what counting and computers are. The first three read the first version of the letter, without the words and with the message once instead of three times.
+"Claude, in a new chat", ChatGPT and the unnamed AI read the first version of the letter, without the words and with the message once instead of three times.
 
 **What we changed because of them.** The second version was 590,490 marks long, which happens to be 729 × 810. That looks like the size of a picture, and it led two readers away. The Arecibo message of 1974 had solved this: its length is a product of two primes, so there is almost nothing to choose from. Now a row has 19 marks and a copy has a prime number of rows. The third version had 639,141 marks, which is 3 × 19 × 11,213. It helped one of three readers. The other two simply took the square root of the length. Our question had also told them to "save the result as a picture", which may have pushed them that way, so we changed that too.
 
