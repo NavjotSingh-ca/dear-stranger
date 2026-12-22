@@ -18,7 +18,7 @@ A letter is one row of 0s and 1s. In it are these chapters:
 6. **Words from words.** "Child means small person." Five more words are explained with words, three of them without any picture. Then comes a short story in the new words: *sun above world. child comes. child above world. child inside house. child grows. adult and 1 child. adult goes. adult ends. child comes.*
 7. **The letter.** A program that unpacks itself into a picture.
 
-The whole letter is written three times. The stranger notices this, and the copies repair each other. In our tests it opened perfectly in 40 of 40 tries with a third of it wiped out in one stretch, and in 40 of 40 with 100 marks changed at random. With 300 changed marks, the picture and all the words survived in 31 of 40.
+The whole letter is written three times. The stranger notices this, and the copies repair each other. In our tests it opened perfectly in 40 of 40 tries with a third of it wiped out in one stretch, and in 40 of 40 with 100 marks changed at random. Marks can also be cut out, so that everything after them moves up: it opened in 30 of 30 tries with five small cuts, and in 26 of 30 with 30,000 marks cut out at once.
 
 ## What is new here
 
@@ -71,7 +71,7 @@ Two things to keep in mind. The reader that succeeded belongs to the same family
 ## Not solved yet
 
 - The big letter is in English, which the stranger can't read. Its 25 words are about shapes, places and simple changes. "Why" and "hope" are far away.
-- If marks are cut out, so that everything after them moves up, the letter can't be read.
+- Very heavy damage, or damage to the same place in two copies.
 - A letter has room for about 65,000 numbers of 16 marks.
 
 ## Where the ideas come from

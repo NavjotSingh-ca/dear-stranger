@@ -18,6 +18,33 @@ export function findCopies(marks, { max = 9 } = {}) {
   return { copies: k, repaired, marks: out };
 }
 
+/** When marks were cut out or added, the copies are no longer in step. Find three copies by a piece that comes back, then walk through all three
+ *  at once, from that piece until it comes back again. Where one copy leaves the other two, look how far it has to move to be in step again.
+ *  Gives one or two proposals, because the place where the file begins may be damaged too. */
+function lineUp(once) {
+  const n = once.length, m = new Uint8Array(2 * n); m.set(once); m.set(once, n); // after the end comes the beginning again
+  const near = Math.round(n / 3), P = 360, hits = (at) => { const out = []; for (let i = at; i + P <= n; i++) { let bad = 0, k = 0; for (; k < P && bad < 20; k++) bad += m[at + k] ^ m[i + k]; if (k === P && bad < 20) { out.push(i); i += P; } } return out; };
+  let from = null; for (let at = 1000; at < near && !from; at += 2503) { let sum = 0; for (let k = 0; k < P; k++) sum += m[at + k]; if (sum < 60) continue; const h = hits(at); if (h.length === 3 && Math.abs(h[1] - h[0] - near) < near / 3 && Math.abs(h[2] - h[1] - near) < near / 3) from = h; }
+  if (!from) return [];
+  const p = [...from], out = [], L = 192, most = Math.round(L * 0.94), share = (i, j) => { let bad = 0; for (let k = 0; k < L; k++) { bad += m[i + k] ^ m[j + k]; if (bad > L / 4) return 0; } return L - bad; };
+  let repaired = 0, moved = 0, wrap = -1, late = -1, quiet = 0;
+  while (p[0] < from[1] && out.length < near * 1.6) {
+    if (wrap < 0 && p[2] >= n) wrap = late = out.length;
+    const x = m[p[0]], y = m[p[1]], z = m[p[2]], win = x + y + z > 1 ? 1 : 0;
+    if ((x === y && y === z) || quiet > 0) { quiet--; if (x !== y || y !== z) repaired++; out.push(win); p[0]++; p[1]++; p[2]++; continue; }
+    repaired++; const same = [share(p[1], p[2]), share(p[0], p[2]), share(p[0], p[1])]; let shift = 0;
+    if (Math.min(...same) < most) {
+      const odd = same.indexOf(Math.max(...same)), [a, b] = [0, 1, 2].filter((i) => i !== odd); let best = most - 1;
+      const look = (d) => { const s = d > 0 ? Math.min(share(p[a] + d, p[odd]), share(p[b] + d, p[odd])) : Math.min(share(p[a], p[odd] - d), share(p[b], p[odd] - d)); if (s > best) { best = s; shift = d; } };
+      if (same[odd] >= most) { for (let d = 1; d <= 100; d++) { look(d); look(-d); } for (let d = 101; !shift && d < near / 2; d++) { look(d); if (d < 4000) look(-d); } }
+      if (shift) { moved++; const edge = wrap >= 0 && out.length - wrap < 400; if (shift > 0) { for (let k = 0; k < shift; k++) out.push(m[p[a] + k]); p[a] += shift; p[b] += shift; if (edge) late = wrap + shift; } else p[odd] -= shift; continue; }
+      quiet = same[odd] >= most ? 40 : 0; // no way to get in step here: go on with most votes for a while
+    }
+    out.push(win); p[0]++; p[1]++; p[2]++;
+  }
+  return [...new Set([wrap, late])].filter((s) => s >= 0).map((s) => ({ copies: 3, repaired, moved, marks: [...out.slice(s), ...out.slice(0, s)] }));
+}
+
 /** Step 1: how long is a row? The shortest length at which every row that has marks at all, has one in the same column. */
 export function findRows(marks, { max = 80 } = {}) {
   const n = marks.length; let w = 0, tried = 0;
@@ -145,7 +172,13 @@ export function run(rule, start, { limit = 4e8, size = 65536 } = {}) {
 
 /** Everything, from marks to picture. Calls tell(name, facts) after each step. */
 export function readLetter(marks, tell = () => {}) {
-  const c = findCopies(marks); tell("copies", c);
+  // First as it is. If that makes no sense, perhaps marks are missing: bring the copies back in step and try again.
+  let why = null;
+  for (const t of [() => [findCopies(marks)], () => lineUp(marks)]) for (const c of t()) { const said = []; try { const r = readOnce(c, (k, v) => said.push([k, v])); for (const x of said) tell(...x); return r; } catch (e) { why ??= e; } }
+  throw why;
+}
+function readOnce(c, tell) {
+  tell("copies", c);
   const r = findRows(c.marks); tell("rows", r);
   const { chapters, sizes } = findGaps(r.rows); tell("gaps", { chapters: chapters.map((c) => c.length), sizes });
   const [counting, adding, steps, practice, ...more] = chapters, letter = more.pop();
