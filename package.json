@@ -1,0 +1,13 @@
+{
+  "name": "dear-stranger",
+  "version": "0.1.0",
+  "description": "A file that teaches its own reader. No shared language, no manual, no software needed.",
+  "type": "module",
+  "bin": { "dear-stranger": "bin/dear-stranger.mjs" },
+  "files": ["bin", "src", "letters"],
+  "scripts": { "test": "node --test", "teach": "node tools/teach.mjs", "site": "node tools/site.mjs" },
+  "engines": { "node": ">=18" },
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/NavjotSingh-ca/dear-stranger.git" },
+  "keywords": ["digital-preservation", "archive", "long-term", "machine-teaching", "self-describing", "oisc", "seti", "file-format"]
+}

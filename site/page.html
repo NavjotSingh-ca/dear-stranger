@@ -1,0 +1,21 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Dear Stranger</title>
+<meta name="claude:search" content="An interactive explainer on gold about a file that teaches its own reader. Press a button to watch a program that knows nothing work out rows, numbers, one machine rule and then a drawn letter from raw marks. You can write your own letter with words and a picture. Like the Voyager golden record or an Arecibo message.">
+<meta name=description content="A file that teaches its own reader. No shared language, no manual, no software needed."><style>/*CSS*/</style></head><body>
+<header><canvas id=wall aria-hidden=true></canvas><div class=in><h1>Dear Stranger</h1><p class=lead>A letter for someone who shares nothing with us. No language, no alphabet, no computer. It teaches its own reader.</p><button id=go>Read it as a stranger</button></div></header>
+<main>
+<section id=why><p>Almost everything we know now lives in files. Without the right software, a file is only a long row of marks. In a thousand years, who will have the software?</p><p>This file does not need any. Everything a reader has to know is taught inside it, by examples, and the reader can check each step.</p></section>
+<ol id=steps hidden>
+<li id=s1><h2>Find the rows</h2><p>The stranger tries every row length. At 18, the left edge suddenly lines up.</p><canvas></canvas><label>Row length <output>18</output><input type=range min=8 max=30 value=18></label></li>
+<li id=s2><h2>Learn to count</h2><p>First come amounts, each next to its number. Then sums. Only one way of reading the numbers makes all of them true.</p><canvas></canvas></li>
+<li id=s3><h2>Learn one rule</h2><p>Next are small lists of numbers, before and after one step. The stranger looks for the rule behind it. These are the rules that still fit:</p><dl id=left></dl><p id=rule></p></li>
+<li id=s4><h2>Practise</h2><p id=practice></p></li>
+<li id=s5><h2>Open the letter</h2><p id=opened></p><canvas id=letter role=img aria-label="The letter: a drawing of the planets, a family with a cat and a tree, life's code, sound, and a message to the reader"></canvas></li>
+</ol>
+<section id=own><h2>Write your own</h2><p>What would you tell someone you will never meet? Your letter stays on your device.</p>
+<label for=t>Your words</label><textarea id=t rows=5 maxlength=1500>Dear stranger,
+hello from me.</textarea><label for=f>A picture, if you like</label><input type=file id=f accept="image/*"><button id=make>Make the letter</button><p id=msg aria-live=polite></p>
+<div id=result hidden><canvas id=mine role=img aria-label="Your letter, as the stranger read it"></canvas><p class=row><button id=copymine>Copy the marks</button><button id=txt class=save>Save as text</button><button id=png class=save>Save as a picture</button></p></div></section>
+<section id=blind><h2>Try it on another mind</h2><p>The stranger above is a program we wrote, and we knew what it had to look for. A fairer test is a mind that was told nothing. Give the marks to any AI with this message, and see how far it gets:</p>
+<pre id=ask>This file is one message, written as 0 and 1. Nobody will tell you anything about it, and there is nothing to look up. Work out from the marks alone what it says, and show me the result as a picture. Explain how you got there.</pre><p class=row><button id=copy>Copy the message</button><button id=copyfirst>Copy the marks</button><button id=first class=save>Save the first letter</button></p></section>
+<section id=honest><h2>What we do and don't know</h2><p>We take four things for granted: that the reader can see marks, notice what repeats, calculate, and try out simple rules. "Only one rule fits" means one out of the /*RULES*/ rules our search can build. A mind that thinks in a very different way could still see something else.</p><p>The words in the letter are in English. A stranger gets the picture, not the language. Teaching words is the next step.</p><p>There is no protection against damage yet: lost marks can spoil the letter.</p></section>
+</main><script type=module>/*JS*/</script></body></html>

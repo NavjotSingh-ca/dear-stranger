@@ -1,0 +1,29 @@
+// The writer: puts lessons, practice and a letter into rows of marks.
+import { letterProgram, runToEnd, step, assemble } from "./machine.js";
+export const BITS = 16;
+/** One row: a mark, a space, then 16 columns. The first two never change, so the reader can see where rows begin. */
+export const row = (x) => [1, 0, ...Array.from({ length: BITS }, (_, i) => (x >> (BITS - 1 - i)) & 1)];
+const amount = (n) => [1, 0, ...Array.from({ length: BITS }, (_, i) => (i < n ? 1 : 0))], GAP = new Array(BITS + 2).fill(0);
+
+/** Small programs with their start and their end, so the reader can check itself before the letter. */
+export function practice() {
+  const progs = [
+    assemble((a) => { a.sub("x", "y"); a.stop(); a.label("tmp"); a.word(0); a.label("x"); a.word(3); a.label("y"); a.word(10); }),
+    assemble((a) => { a.label("again"); a.sub("x", "t"); a.sub("t", "sum"); a.clear("t"); a.sub("one", "n", "end"); a.go("again"); a.label("end"); a.stop(); a.label("tmp"); a.word(0); a.label("t"); a.word(0); a.label("one"); a.word(1); a.label("n"); a.word(6); a.label("x"); a.word(7); a.label("sum"); a.word(0); }), // 6 x 7
+    letterProgram([1, 2, 3, 3, 3, 3, 3, 5]),
+  ];
+  return progs.map(({ code }) => { const o = runToEnd(code, 0); let top = code.length; while (o.m[top]) top++; return [[0, ...code], [o.pc, ...o.m.subarray(0, top)]]; });
+}
+/** words: the picture, 16 dots per word. Gives a flat list of 0 and 1. */
+export function writeLetter(words, lessons) {
+  const { code, labels } = letterProgram(words); if (labels.result + words.length > 65000) throw new Error("This letter is too long");
+  if (!words[0] && !words[1]) throw new Error("A letter must begin with marks");
+  const out = [], put = (...rows) => rows.forEach((r) => { for (const b of r) out.push(b); });
+  const chapter = (examples, first) => { if (!first) put(GAP, GAP, GAP); examples.forEach((parts, i) => { if (i) put(GAP, GAP); parts.forEach((p, k) => { if (k) put(GAP); put(...p); }); }); };
+  chapter(lessons.counting.map((n) => [[amount(n)], [row(n)]]), true);
+  chapter(lessons.adding.map(([a, b]) => [[row(a)], [row(b)], [row((a + b) & 0xffff)]]));
+  chapter(lessons.steps.map((s) => { const m = Uint16Array.from(s.slice(1)), pc = step(m, s[0]); return [s.map(row), [row(pc), ...[...m].map(row)]]; }));
+  chapter(practice().map((p) => p.map((x) => x.map(row))));
+  chapter([[[row(0), ...code.map(row)], words.slice(0, 64).map(row)]]);
+  put(GAP); return out;
+}
