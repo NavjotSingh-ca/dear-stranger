@@ -1,6 +1,6 @@
 {
   "name": "dear-stranger",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "A file that teaches its own reader. No shared language, no manual, no software needed.",
   "type": "module",
   "bin": { "dear-stranger": "bin/dear-stranger.mjs" },

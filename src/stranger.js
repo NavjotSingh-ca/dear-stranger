@@ -7,15 +7,25 @@
 /** Step 0: is the whole message there more than once? Then the copies can repair each other: most of them win. */
 export function findCopies(marks, { max = 9 } = {}) {
   const n = marks.length, share = marks.reduce((a, b) => a + b, 0) / n, chance = share * share + (1 - share) * (1 - share); let best = { copies: 1, alike: 0 };
-  for (let k = 2; k <= max; k++) {
-    if (n % k) continue; const p = n / k; let sum = 0; // how alike all the copies are, above chance
-    for (let a = 0; a < k; a++) for (let b = a + 1; b < k; b++) { let same = 0; for (let i = 0; i < p; i++) same += marks[a * p + i] === marks[b * p + i] ? 1 : 0; sum += (same / p - chance) / (1 - chance); }
-    const alike = sum / ((k * (k - 1)) / 2); if (alike > 0.25 && alike > best.alike) best = { copies: k, alike };
-  }
+  // how alike all the copies are, above chance. A few marks may be missing at the end, where they are easily lost.
+  const alike = (k, p, hop) => { let sum = 0; for (let a = 0; a < k; a++) for (let b = a + 1; b < k; b++) { let same = 0, all = 0; for (let i = 0; b * p + i < n && i < p; i += hop) { same += marks[a * p + i] === marks[b * p + i] ? 1 : 0; all++; } sum += (same / all - chance) / (1 - chance); } return sum / ((k * (k - 1)) / 2); };
+  for (let k = 2; k <= max; k++) for (let p = Math.ceil(n / k); p <= n / k + 40 && p > 40; p++) if (alike(k, p, n > 1e5 ? 37 : 1) > Math.max(0.25, best.alike)) { const now = alike(k, p, 1); if (now > 0.25 && now > best.alike) best = { copies: k, alike: now, size: p }; }
+  // a larger piece of the end is missing: find the distance by a piece that comes back
+  if (best.alike < 0.8 && n > 5000) for (const h of cameBack(marks)) for (const p of [h[1] - h[0], h[2] - h[1]]) { if (3 * p < n * 0.97) continue; const now = alike(3, p, 1); if (now > 0.25 && now > best.alike) best = { copies: 3, alike: now, size: p }; }
   if (best.copies === 1) return { copies: 1, repaired: 0, marks };
-  const k = best.copies, p = n / k, out = new Array(p); let repaired = 0;
-  for (let i = 0; i < p; i++) { let c = 0; for (let a = 0; a < k; a++) c += marks[a * p + i]; out[i] = c * 2 > k ? 1 : 0; if (c && c !== k) repaired++; }
+  const k = best.copies, p = best.size, out = new Array(p); let repaired = 0;
+  for (let i = 0; i < p; i++) { let c = 0; for (let a = 0; a < k; a++) c += marks[a * p + i] ?? 0; out[i] = c * 2 > k ? 1 : 0; if (c && c !== k) repaired++; }
   return { copies: k, repaired, marks: out };
+}
+
+/** Look for pieces that are there three times, about a third of the file apart. The file is seen as a ring when `m` holds it twice. */
+function* cameBack(m, n = m.length) {
+  const near = Math.round(n / 3), P = 360; let sent = 0;
+  for (let at = 1000; at < near && sent < 5; at += 2503) {
+    let sum = 0; for (let k = 0; k < P; k++) sum += m[at + k]; if (sum < 60) continue; const h = [];
+    for (let i = at; i + P <= n; i++) { let bad = 0, k = 0; for (; k < P && bad < 20; k++) bad += m[at + k] ^ m[i + k]; if (k === P && bad < 20) { h.push(i); i += P; } }
+    if (h.length === 3 && Math.abs(h[1] - h[0] - near) < near / 3 && Math.abs(h[2] - h[1] - near) < near / 3) { sent++; yield h; }
+  }
 }
 
 /** When marks were cut out or added, the copies are no longer in step. Find three copies by a piece that comes back, then walk through all three
@@ -23,8 +33,7 @@ export function findCopies(marks, { max = 9 } = {}) {
  *  Gives one or two proposals, because the place where the file begins may be damaged too. */
 function lineUp(once) {
   const n = once.length, m = new Uint8Array(2 * n); m.set(once); m.set(once, n); // after the end comes the beginning again
-  const near = Math.round(n / 3), P = 360, hits = (at) => { const out = []; for (let i = at; i + P <= n; i++) { let bad = 0, k = 0; for (; k < P && bad < 20; k++) bad += m[at + k] ^ m[i + k]; if (k === P && bad < 20) { out.push(i); i += P; } } return out; };
-  let from = null; for (let at = 1000; at < near && !from; at += 2503) { let sum = 0; for (let k = 0; k < P; k++) sum += m[at + k]; if (sum < 60) continue; const h = hits(at); if (h.length === 3 && Math.abs(h[1] - h[0] - near) < near / 3 && Math.abs(h[2] - h[1] - near) < near / 3) from = h; }
+  const near = Math.round(n / 3), from = cameBack(m, n).next().value;
   if (!from) return [];
   const p = [...from], out = [], L = 192, most = Math.round(L * 0.94), share = (i, j) => { let bad = 0; for (let k = 0; k < L; k++) { bad += m[i + k] ^ m[j + k]; if (bad > L / 4) return 0; } return L - bad; };
   let repaired = 0, moved = 0, wrap = -1, late = -1, quiet = 0;
@@ -181,6 +190,7 @@ function readOnce(c, tell) {
   tell("copies", c);
   const r = findRows(c.marks); tell("rows", r);
   const { chapters, sizes } = findGaps(r.rows); tell("gaps", { chapters: chapters.map((c) => c.length), sizes });
+  if (chapters.length < 5) throw new Error("Some chapters of the letter are missing");
   const [counting, adding, steps, practice, ...more] = chapters, letter = more.pop();
   const num = learnNumbers(counting, adding, r.data); if (num.fits.length !== 1) throw new Error(num.fits.length ? "The numbers can be read in more than one way" : "No way to read the numbers fits"); tell("numbers", { ...num, counting: counting.length, adding: adding.length });
   const val = (row) => row.reduce((a, b, i) => a + b * num.worth[i], 0), nums = (ch) => ch.map((ex) => ex.map((p) => p.map(val)));

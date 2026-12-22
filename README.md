@@ -18,7 +18,15 @@ A letter is one row of 0s and 1s. In it are these chapters:
 6. **Words from words.** "Child means small person." Five more words are explained with words, three of them without any picture. Then comes a short story in the new words: *sun above world. child comes. child above world. child inside house. child grows. adult and 1 child. adult goes. adult ends. child comes.*
 7. **The letter.** A program that unpacks itself into a picture.
 
-The whole letter is written three times. The stranger notices this, and the copies repair each other. In our tests it opened perfectly in 40 of 40 tries with a third of it wiped out in one stretch, and in 40 of 40 with 100 marks changed at random. Marks can also be cut out, so that everything after them moves up: it opened in 30 of 30 tries with five small cuts, and in 26 of 30 with 30,000 marks cut out at once.
+The whole letter is written three times. The stranger notices this, and the copies repair each other. In our tests it opened perfectly in 40 of 40 tries with a third of it wiped out in one stretch, and in 40 of 40 with 100 marks changed at random. Marks can also be cut out, so that everything after them moves up: it opened in 29 of 30 tries with five small cuts, and in 25 of 30 with 30,000 marks cut out at once.
+
+## On one sheet of paper
+
+The whole letter, with its three copies, fits on one A4 page: [`letters/first.pdf`](letters/first.pdf). Each mark is a dot of about a quarter of a millimetre. The three copies stand at different heights, so a tear across the page does not hit the same place in all of them.
+
+<img src="docs/sheet.png" width="420" alt="The letter as 32 columns of small dots. Between the numbers you can see small people, circles, squares and triangles">
+
+The marks come back from a scan. We tested this with ten scans made by a computer: turned by up to 2.5 degrees, blurred, noisy, with a 6 cm hole, a 4 cm ink stain, two torn corners, and a tear across the page. All ten gave back the full picture. We have not tried it with real paper yet, and a photo of a bent page will not work. If you have a printer and a scanner, please try it and tell us.
 
 ## What is new here
 
@@ -35,7 +43,7 @@ If you know earlier work that does this, please open an issue. We would like to 
 
 After the 79 examples we gave the stranger 20,000 random new sentences with new pictures, and 3,536 pairs of pictures where something changes. Each time it had to say whether the sentence is true. It agreed with us every time.
 
-It can also go the other way: it reads a new sentence and draws a picture for it. You can [talk to it](https://navjotsingh-ca.github.io/dear-stranger/).
+It can also go the other way: it reads a new sentence and draws a picture for it. You can [talk to it](https://navjotsingh-ca.github.io/dear-stranger/), or be the stranger yourself: the page shows you ten of the signs without telling you what they mean.
 
 ## Try it
 
@@ -44,6 +52,8 @@ You need Node.js 18 or newer:
 ```bash
 npx -y github:NavjotSingh-ca/dear-stranger read letters/first.txt out.png
 npx -y github:NavjotSingh-ca/dear-stranger write picture.png letter.txt --words
+npx -y github:NavjotSingh-ca/dear-stranger print letter.txt sheet.pdf
+npx -y github:NavjotSingh-ca/dear-stranger scan scan.png letter.txt
 ```
 
 The picture must be a multiple of 16 dots wide, such as 256. Light dots become marks.

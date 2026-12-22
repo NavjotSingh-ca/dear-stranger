@@ -19,6 +19,7 @@ jobs:
         env: { OPENROUTER_API_KEY: "${{ secrets.OPENROUTER_API_KEY }}", MODELS: "${{ inputs.models }}" }
         run: node tools/blind.mjs $MODELS
       - name: Keep what they said
+        if: always()
         run: |
           git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "readers/$GITHUB_RUN_NUMBER" && git add readers && git commit -qm "What the readers said" && git push -q origin HEAD
