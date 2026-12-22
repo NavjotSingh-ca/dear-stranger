@@ -191,7 +191,8 @@ function readOnce(c, tell) {
   const r = findRows(c.marks); tell("rows", r);
   const { chapters, sizes } = findGaps(r.rows); tell("gaps", { chapters: chapters.map((c) => c.length), sizes });
   if (chapters.length < 5) throw new Error("Some chapters of the letter are missing");
-  const [counting, adding, steps, practice, ...more] = chapters, letter = more.pop();
+  const [counting, adding, steps, practice, ...more] = chapters, at = more.findIndex((c) => c.length === 1 && c[0].length === 2), letter = more.splice(at < 0 ? more.length - 1 : at, 1)[0]; // one long example: a start, and how its end begins
+ 
   const num = learnNumbers(counting, adding, r.data); if (num.fits.length !== 1) throw new Error(num.fits.length ? "The numbers can be read in more than one way" : "No way to read the numbers fits"); tell("numbers", { ...num, counting: counting.length, adding: adding.length });
   const val = (row) => row.reduce((a, b, i) => a + b * num.worth[i], 0), nums = (ch) => ch.map((ex) => ex.map((p) => p.map(val)));
   const st = nums(steps), mac = learnMachine(st); if (!mac.count) throw new Error("No rule fits the machine"); tell("machine", { ...mac, examples: st.length, words: inWords(mac.left[0]) });

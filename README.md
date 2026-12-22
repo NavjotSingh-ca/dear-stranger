@@ -12,11 +12,11 @@ A letter is one row of 0s and 1s. In it are these chapters:
 
 1. **Counting.** Amounts of marks, each next to its number.
 2. **Sums.** They leave only one way to read the numbers.
-3. **One rule.** Small lists of numbers, before and after one step of a very simple machine.
+3. **One rule.** Small lists of numbers, before and after one step of a very simple machine. First eight easy steps in a row, where one number goes 7, 5, 3, 1. Then four that settle what the easy ones leave open.
 4. **Practice.** Small programs with their start and their end, so the reader can check that it understood.
-5. **Words.** Sentences with pictures: one picture fits, the other does not. This teaches 20 words, such as *person*, *inside*, *not* and *becomes*, and how to put them together. Then come questions to check it.
-6. **Words from words.** "Child means small person." Five more words are explained with words, three of them without any picture. Then comes a short story in the new words: *sun above world. child comes. child above world. child inside house. child grows. adult and 1 child. adult goes. adult ends. child comes.*
-7. **The letter.** A program that unpacks itself into a picture.
+5. **The letter.** A program that unpacks itself into a picture, and how that picture begins.
+6. **Words.** Sentences with pictures: one picture fits, the other does not. This teaches 20 words, such as *person*, *inside*, *not* and *becomes*, and how to put them together. Then come questions to check it.
+7. **Words from words.** "Child means small person." Five more words are explained with words, three of them without any picture. Then comes a short story in the new words: *sun above world. child comes. child above world. child inside house. child grows. adult and 1 child. adult goes. adult ends. child comes.*
 
 The whole letter is written three times. The stranger notices this, and the copies repair each other. In our tests it opened perfectly in 40 of 40 tries with a third of it wiped out in one stretch, and in 40 of 40 with 100 marks changed at random. Marks can also be cut out, so that everything after them moves up: it opened in 29 of 30 tries with five small cuts, and in 25 of 30 with 30,000 marks cut out at once.
 
@@ -36,7 +36,7 @@ We have not tried either with real paper yet. If you have a printer, please try 
 
 Old ideas, joined for the first time as far as we know:
 
-- **Teaching with proof.** A program builds 1,836,380,160 rules that a reader could mistake for the right one. It looks for examples that rule them out, until one rule is left. Four examples are enough, and none of the four can be left out.
+- **Teaching with proof.** A program builds 1,836,380,160 rules that a reader could mistake for the right one. It looks for examples that rule them out, until one rule is left. Four examples are enough, and none of the four can be left out. Eight easier ones come before them, because a reader also has to notice what is going on.
 - **The same for words.** For each word the stranger can think of 3,863 meanings (13,520 for the first word). The search adds pictures until one is left. 79 examples teach all 20 words.
 - **A real stranger.** [`src/stranger.js`](src/stranger.js) and [`src/understand.js`](src/understand.js) get only the marks. They import nothing from the writer, and a test checks that.
 - **Checks on the way.** The reader never has to trust us. Each chapter shows whether the one before was understood.
@@ -87,7 +87,9 @@ So this shows that the lessons are clear, not that any mind would understand the
 
 Two things to keep in mind. The reader that succeeded belongs to the same family as the AI that helped write the letter, so they may think alike. And these AIs have read human books: they know what counting and computers are. The first three read the first version of the letter, without the words and with the message once instead of three times.
 
-**What we changed because of them.** The second version was 590,490 marks long, which happens to be 729 × 810. That looks like the size of a picture, and it led two readers away. The Arecibo message of 1974 had solved this: its length is a product of two primes, so there is almost nothing to choose from. Now a row has 19 marks and a copy has a prime number of rows. The first letter has 639,141 marks, which is 3 × 19 × 11,213. This third version helped one of three readers. The other two simply took the square root of the length. Our question had also told them to "save the result as a picture", which may have pushed them that way, so we changed that too.
+**What we changed because of them.** The second version was 590,490 marks long, which happens to be 729 × 810. That looks like the size of a picture, and it led two readers away. The Arecibo message of 1974 had solved this: its length is a product of two primes, so there is almost nothing to choose from. Now a row has 19 marks and a copy has a prime number of rows. The third version had 639,141 marks, which is 3 × 19 × 11,213. It helped one of three readers. The other two simply took the square root of the length. Our question had also told them to "save the result as a picture", which may have pushed them that way, so we changed that too.
+
+Two fresh Claudes then found the rows and the copies, but both went from the sums straight to the little pictures, and did not see that the chapter in between shows a machine. So in the fourth version that chapter begins with easy steps, and the letter comes right after it, before the pictures. That letter has 649,401 marks.
 
 `tools/blind.mjs` runs this test with other models. It gives them the marks and a closed-off computer, and nothing else.
 

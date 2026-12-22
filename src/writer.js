@@ -21,15 +21,17 @@ const rowsOf = (parts) => parts.map((p) => p.map(row));
 export function writeLetter(words, lessons, { copies = 3, language = null } = {}) {
   const { code, labels } = letterProgram(words); if (labels.result + words.length > 65000) throw new Error("This letter is too long");
   if (!words[0] && !words[1]) throw new Error("A letter must begin with marks");
-  const out = [], put = (...rows) => rows.forEach((r) => { for (const b of r) out.push(b); });
+  const out = [], put = (...rows) => rows.forEach((r) => { for (const b of r) out.push(b); }), tall = (examples) => 3 + examples.reduce((n, parts, i) => n + (i ? 2 : 0) + parts.reduce((k, p, j) => k + (j ? 1 : 0) + p.length, 0), 0);
   const chapter = (examples, first) => { if (!first) put(GAP, GAP, GAP); examples.forEach((parts, i) => { if (i) put(GAP, GAP); parts.forEach((p, k) => { if (k) put(GAP); put(...p); }); }); };
   chapter(lessons.counting.map((n) => [[amount(n)], [row(n)]]), true);
   chapter(lessons.adding.map(([a, b]) => [[row(a)], [row(b)], [row((a + b) & 0xffff)]]));
-  chapter(lessons.steps.map((s) => { const m = Uint16Array.from(s.slice(1)), pc = step(m, s[0]); return [s.map(row), [row(pc), ...[...m].map(row)]]; }));
+  // Easy steps first: a small program at work, where each example goes on where the last one ended. Then those that leave only one rule.
+  chapter([...lessons.easy, ...lessons.steps].map((s) => { const m = Uint16Array.from(s.slice(1)), pc = step(m, s[0]); return [s.map(row), [row(pc), ...[...m].map(row)]]; }));
   chapter(practice().map((p) => p.map((x) => x.map(row))));
-  if (language) for (const c of [language.pictures, language.changes, language.questions, language.names, language.message]) chapter(c.map(rowsOf));
-  // The last part shows how the result begins. Show as much of it as makes the number of rows a prime number.
-  const prime = (n) => { for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return n > 1; }, before = out.length / WIDTH + (out.length ? 3 : 0) + 1 + code.length + 1 + 1; let show = Math.min(160, words.length); while (show < words.length && !prime(before + show)) show++;
+  // The letter shows how its result begins, with as many numbers as make the number of rows in the whole copy a prime number.
+  const talk = language ? [language.pictures, language.changes, language.questions, language.names, language.message].map((c) => c.map(rowsOf)) : [], prime = (n) => { for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return n > 1; };
+  const others = out.length / WIDTH + tall([[[0, ...code], []]]) + talk.reduce((n, c) => n + tall(c), 0) + 1; let show = Math.min(160, words.length); while (show < words.length && !prime(others + show)) show++;
   chapter([[[row(0), ...code.map(row)], words.slice(0, show).map(row)]]);
+  for (const c of talk) chapter(c);
   put(GAP); return Array.from({ length: copies }, () => out).flat();
 }
