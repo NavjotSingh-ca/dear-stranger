@@ -1,4 +1,4 @@
-import { readLetter } from "../src/stranger.js"; import { writeLetter } from "../src/writer.js"; import lessons from "../src/lessons.json"; import once from "../site/.once.txt"; import { understand, imagine, holds } from "../src/understand.js"; import { word } from "../src/words.js"; import { toSheet, sheetPdf } from "../src/sheet.js"; const first = once.repeat(3);
+import { readLetter } from "../src/stranger.js"; import { writeLetter } from "../src/writer.js"; import lessons from "../src/lessons.json"; import once from "../site/.once.txt"; import { understand, imagine, holds } from "../src/understand.js"; import { word } from "../src/words.js"; import { toSheet, sheetPdf } from "../src/sheet.js"; import { proposals } from "../src/photo.js"; const first = once.repeat(3);
 const $ = (s) => document.querySelector(s), n = (x) => x.toLocaleString("en"), marks = Uint8Array.from(first, Number), INK = [42, 26, 0], PALE = [242, 216, 133], calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 function plot(cv, w, h, dot, on = INK, off) { cv.width = w; cv.height = h; const g = cv.getContext("2d"), im = g.createImageData(w, h); for (let i = 0; i < w * h; i++) { const v = dot(i % w, (i / w) | 0), c = v ? on : off; if (c) im.data.set([...c, 255], i * 4); } g.putImageData(im, 0, 0); }
 function wall() { const cv = $("#wall"), s = 5, w = Math.ceil(cv.clientWidth / s), h = Math.ceil(cv.clientHeight / s); plot(cv, w, h, (x, y) => marks[y * w + x]); }
@@ -78,6 +78,17 @@ $("#txt").onclick = () => save(new Blob([mine.join("")], { type: "text/plain" })
 $("#png").onclick = () => { const cv = document.createElement("canvas"), w = 19 * Math.max(1, Math.round(Math.sqrt(mine.length) / 19)), h = Math.ceil(mine.length / w); plot(cv, w, h, (x, y) => mine[y * w + x], [0, 0, 0], [255, 255, 255]); cv.toBlob((b) => save(b, "letter.png")); };
 const paper = (marks) => save(new Blob([sheetPdf(marks).pdf], { type: "application/pdf" }), "letter.pdf"); $("#paper").onclick = () => paper(mine); $("#firstpdf").onclick = () => paper([...first].map(Number));
 new IntersectionObserver((e, o) => { if (e.some((x) => x.isIntersecting)) { o.disconnect(); const s = toSheet([...first].map(Number)); plot($("#page"), s.width, s.height, (x, y) => s.dots[y * s.width + x], [0, 0, 0], [255, 255, 255]); } }, { rootMargin: "400px" }).observe($("#sheet"));
+$("#shoot").onclick = () => $("#photo").click();
+$("#photo").onchange = async (e) => {
+  const file = e.target.files[0], say = (t) => ($("#seen").textContent = t), pause = () => new Promise((r) => setTimeout(r, 60)); e.target.value = ""; if (!file) return;
+  say("Looking at the photo. This can take up to a minute."); $("#found").hidden = true; await pause();
+  try {
+    const img = await createImageBitmap(file), k = Math.min(1, Math.sqrt(16e6 / (img.width * img.height))), cv = document.createElement("canvas"), W = (cv.width = Math.round(img.width * k)), H = (cv.height = Math.round(img.height * k)), g = cv.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0, W, H);
+    const d = g.getImageData(0, 0, W, H).data, light = new Uint8Array(W * H); for (let i = 0; i < light.length; i++) light[i] = d[4 * i] * 0.3 + d[4 * i + 1] * 0.59 + d[4 * i + 2] * 0.11;
+    for (const m of proposals({ width: W, height: H, light })) { try { let fixed = 0; const r = readLetter(m, (step, f) => { if (step === "copies") fixed = f.repaired; }); $("#found").hidden = false; paint($("#found"), r, true); return say(`It worked. The stranger read ${n(m.length)} marks from your photo, and the copies repaired ${n(fixed)}:`); } catch {} await pause(); }
+    say(Math.min(W, H) < 2400 ? "The letter can't be read from this photo. It has too few dots for such small marks: use the best setting of your camera." : "The letter can't be read from this photo. Take it from straight above, with the whole page in view, in good light and in focus.");
+  } catch { say("This file can't be opened as a photo."); }
+};
 $("#first").onclick = () => save(new Blob([first], { type: "text/plain" }), "letter.txt");
 const copy = (id, get, el) => ($(id).onclick = async (e) => { const b = e.currentTarget, was = b.dataset.was ??= b.textContent; try { await navigator.clipboard.writeText(get()); b.textContent = "Copied"; } catch { if (el) getSelection().selectAllChildren($(el)); b.textContent = el ? "Selected, now copy it" : "Copying is not allowed here"; } setTimeout(() => (b.textContent = was), 2500); });
 copy("#copy", () => $("#ask").textContent, "#ask"); copy("#copyfirst", () => first); copy("#copymine", () => mine.join(""));

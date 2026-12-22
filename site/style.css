@@ -23,3 +23,4 @@ textarea,pre{width:100%;max-width:38rem;font:500 1.1rem/1.45 Letter,sans-serif;c
 .sign{height:44px;width:auto}.signs{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem;margin-bottom:.6rem;min-height:44px}.big{font-size:1.5rem;font-weight:700;line-height:1.25}.ask{border-top:3px solid var(--ink);padding-top:1rem;margin-top:2rem}.ask>b{display:block;font-size:1.5rem;margin-bottom:.7rem}
 .choice{background:var(--pale);padding:.8rem;border:4px solid transparent}.choice canvas{width:80px;height:110px}.choice span{color:var(--ink)}.choice.ok{border-color:var(--ink)}.choice.no{opacity:.45}.key2{display:grid;grid-template-columns:repeat(auto-fill,minmax(10rem,1fr));gap:.6rem}
 #page{width:min(100%,32rem);height:auto;padding:4%;background:#fff;margin:1.4rem 0;image-rendering:auto}
+#found{width:min(100%,32rem);margin:1.4rem 0;background:var(--ink)}#sheet a{color:inherit}

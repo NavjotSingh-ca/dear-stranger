@@ -26,7 +26,11 @@ The whole letter, with its three copies, fits on one A4 page: [`letters/first.pd
 
 <img src="docs/sheet.png" width="420" alt="The letter as 32 columns of small dots. Between the numbers you can see small people, circles, squares and triangles">
 
-The marks come back from a scan. We tested this with ten scans made by a computer: turned by up to 2.5 degrees, blurred, noisy, with a 6 cm hole, a 4 cm ink stain, two torn corners, and a tear across the page. All ten gave back the full picture. We have not tried it with real paper yet, and a photo of a bent page will not work. If you have a printer and a scanner, please try it and tell us.
+The marks come back from a scan. We tested this with ten scans made by a computer: turned by up to 2.5 degrees, blurred, noisy, with a 6 cm hole, a 4 cm ink stain, two torn corners, and a tear across the page. All ten gave back the full picture.
+
+A phone photo is enough too: open [the page](https://navjotsingh-ca.github.io/dear-stranger/), press "Read a photo of the page", and take it from straight above. We tested this with 24 random photos made by a computer: up to 3 degrees turned, seen at an angle, bent, badly lit, a little blurred and saved as JPEG, with 12 or 24 million dots. All 24 were read. A photo that is clearly out of focus is not.
+
+We have not tried either with real paper yet. If you have a printer, please try it and tell us.
 
 ## What is new here
 
@@ -53,7 +57,7 @@ You need Node.js 18 or newer:
 npx -y github:NavjotSingh-ca/dear-stranger read letters/first.txt out.png
 npx -y github:NavjotSingh-ca/dear-stranger write picture.png letter.txt --words
 npx -y github:NavjotSingh-ca/dear-stranger print letter.txt sheet.pdf
-npx -y github:NavjotSingh-ca/dear-stranger scan scan.png letter.txt
+npx -y github:NavjotSingh-ca/dear-stranger scan photo.png letter.txt
 ```
 
 The picture must be a multiple of 16 dots wide, such as 256. Light dots become marks.
@@ -70,7 +74,9 @@ So this shows that the lessons are clear, not that any mind would understand the
 
 | Reader | Result |
 | --- | --- |
-| Claude, in a new chat (22 December 2026) | Read everything: rows, numbers, the rule, the practice runs and the full picture |
+| Claude Sonnet, third version, told nothing (22 December 2026) | Partly. It found the rows of 19, the three copies, the counting, the sums and the small pictures. It did not see that the third chapter shows a machine, so it could not open the letter, and said so |
+| Claude Haiku, third version, told nothing | It found the rows of 19 and saw circles, squares, triangles and stick figures. It got no further, and said so |
+| Claude, in a new chat, first version (22 December 2026) | Read everything: rows, numbers, the rule, the practice runs and the full picture |
 | ChatGPT, three tries (22 December 2026) | Not read. It noticed that rows of 36 and 72 marks show a pattern (the real length is 18), and said honestly that it had no answer |
 | Another AI (22 December 2026) | Wrong. It said the picture is 93 marks wide, which does not even divide the file |
 | Nemotron 3 Ultra, second version of the letter (22 December 2026) | Not read. It found the spacing of 18 marks and the three copies, then took the whole file for one picture of 729 by 810 |
