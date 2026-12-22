@@ -1,0 +1,24 @@
+name: Blind test
+# Gives the letter to AIs that are told nothing. Start it with the button. Needs a secret called OPENROUTER_API_KEY.
+on:
+  workflow_dispatch:
+    inputs:
+      models: { description: "Models that end in :free, with spaces between them. Empty: the five newest with room for long talks", required: false, default: "" }
+permissions: { contents: read }
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - run: printf 'FROM python:3.13-slim\nRUN pip install -q numpy pillow\nUSER 1000\n' | docker build -q -t blind -
+      - name: Ask the readers
+        env: { OPENROUTER_API_KEY: "${{ secrets.OPENROUTER_API_KEY }}", MODELS: "${{ inputs.models }}" }
+        run: node tools/blind.mjs $MODELS
+      - name: Keep what they said
+        run: |
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "readers/$GITHUB_RUN_NUMBER" && git add readers && git commit -qm "What the readers said" && git push -q origin HEAD

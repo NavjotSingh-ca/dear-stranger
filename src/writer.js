@@ -24,6 +24,6 @@ export function writeLetter(words, lessons, copies = 3) {
   chapter(lessons.adding.map(([a, b]) => [[row(a)], [row(b)], [row((a + b) & 0xffff)]]));
   chapter(lessons.steps.map((s) => { const m = Uint16Array.from(s.slice(1)), pc = step(m, s[0]); return [s.map(row), [row(pc), ...[...m].map(row)]]; }));
   chapter(practice().map((p) => p.map((x) => x.map(row))));
-  chapter([[[row(0), ...code.map(row)], words.slice(0, 64).map(row)]]);
+  chapter([[[row(0), ...code.map(row)], words.slice(0, 160).map(row)]]);
   put(GAP); return Array.from({ length: copies }, () => out).flat();
 }

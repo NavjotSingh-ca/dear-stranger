@@ -16,7 +16,7 @@ A letter is one row of 0s and 1s. In it are five chapters:
 4. **Practice.** Small programs with their start and their end, so the reader can check that it understood.
 5. **The letter.** A program that unpacks itself into a picture.
 
-The whole letter is written three times. The stranger notices this, and the copies repair each other. In our tests it opened perfectly in 40 of 40 tries with a third of it wiped out in one stretch, in 39 of 40 with 100 marks changed at random, and in 27 of 40 with 300.
+The whole letter is written three times. The stranger notices this, and the copies repair each other. In our tests it opened perfectly in 40 of 40 tries with a third of it wiped out in one stretch, in 39 of 40 with 100 marks changed at random, and in 30 of 40 with 300.
 
 ## What is new here
 
@@ -43,7 +43,19 @@ The picture must be a multiple of 16 dots wide, such as 256. Light dots become m
 
 The reader can see marks, notice what repeats, calculate, and try out simple rules. We also wrote the stranger, so it knows what kind of thing to look for: rows, gaps, amounts, sums and a machine that changes one number at a time. "Only one rule fits" means one of the rules our search can build.
 
-So this shows that the lessons are clear, not that any mind would understand them. For that we need readers who were told nothing. **Give [`letters/first.txt`](letters/first.txt) to someone, or to an AI, without explaining it, and tell us how far they got.**
+So this shows that the lessons are clear, not that any mind would understand them. For that we need readers who were told nothing (see below). **Give [`letters/first.txt`](letters/first.txt) to someone, or to an AI, without explaining it, and tell us how far they got.**
+
+## Readers who were told nothing
+
+| Reader | Result |
+| --- | --- |
+| Claude, in a new chat (22 December 2026) | Read everything: rows, numbers, the rule, the practice runs and the full picture |
+| ChatGPT, three tries (22 December 2026) | Not read. It noticed that rows of 36 and 72 marks show a pattern (the real length is 18), and said honestly that it had no answer |
+| Another AI (22 December 2026) | Wrong. It said the picture is 93 marks wide, which does not even divide the file |
+
+Two things to keep in mind. The reader that succeeded belongs to the same family as the AI that helped write the letter, so they may think alike. And these AIs have read human books: they know what counting and computers are. They read the first version of the letter, which held the message once instead of three times.
+
+`tools/blind.mjs` runs this test with other models. It gives them the marks and a closed-off computer, and nothing else.
 
 ## Not solved yet
 
