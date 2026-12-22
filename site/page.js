@@ -39,7 +39,8 @@ $("#play").onclick = () => {
   };
   next(); $("#you").scrollIntoView({ behavior: calm ? "auto" : "smooth" });
 };
-const save = (blob, name) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5e3); };
+let claudeSave = null; if (window.claude?.use) window.claude.use("downloads").then((d) => (claudeSave = d)).catch(() => {}); // inside Claude, pages save files in another way
+const save = (blob, name) => { if (claudeSave) { claudeSave.save({ filename: name, data: blob }).catch(() => {}); return; } const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5e3); };
 $("#hurt").onclick = () => {
   const m = [...marks], len = Math.floor(m.length / 3), from = Math.floor(Math.random() * (m.length - len)); m.fill(0, from, from + len);
   const cv = $("#burnt"), w = 720, h = Math.ceil(m.length / w); cv.hidden = false; plot(cv, w, h, (x, y) => m[y * w + x]); let r = null, fixed = 0; try { r = readLetter(m, (k, v) => { if (k === "copies") fixed = v.repaired; }); } catch { /* told below */ }
