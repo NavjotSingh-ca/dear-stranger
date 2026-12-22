@@ -8,7 +8,8 @@ function strips(cv, width, from, rows) { const cell = 5, wide = Math.max(1, Math
 const range = $("#s1 input"), show1 = () => { $("#s1 output").value = range.value; strips($("#s1 canvas"), +range.value, 18 * 330, 60); }; range.oninput = show1;
 function paint(cv, r, live) { const h = r.height; plot(cv, r.width, h, () => 0, PALE, INK); const g = cv.getContext("2d"), draw = (a, b) => { const im = g.createImageData(r.width, b - a); for (let i = 0; i < r.width * (b - a); i++) im.data.set([...(r.bits[a * r.width + i] ? PALE : INK), 255], i * 4); g.putImageData(im, 0, a); };
   if (!live || calm) return draw(0, h); let y = 0; const go = () => { const b = Math.min(h, y + 5); draw(y, b); y = b; if (y < h) requestAnimationFrame(go); }; go(); }
-$("#go").onclick = () => {
+$("#go").onclick = () => { read(); $("#s1").scrollIntoView({ behavior: calm ? "auto" : "smooth" }); };
+function read() {
   const f = {}, r = readLetter([...marks], (k, v) => (f[k] = v)); $("#steps").hidden = false; learn(r);
   strips($("#s2 canvas"), 18, 0, 60);
   $("#left").innerHTML = lessons.log.map((l, i) => `<div style="--r:${i + 1}"><dd>${n(l.readings)}</dd><dt>${l.examples ? `after ${l.examples} example${l.examples > 1 ? "s" : ""}` : "before the first example"}</dt></div>`).join("");
@@ -17,19 +18,38 @@ $("#go").onclick = () => {
   $("#opened").textContent = `The last chapter is one big program. The stranger runs it for ${n(f.letter.steps)} steps, and it unpacks itself into this:`;
   range.value = 8; show1(); let t = 8; const slide = () => { range.value = t; show1(); if (t++ < 18) setTimeout(slide, 260); }; calm ? ((range.value = 18), show1()) : setTimeout(slide, 700);
   new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { paint($("#letter"), r, true); o.disconnect(); } }, { threshold: 0.05 }).observe($("#letter")); plot($("#letter"), r.width, r.height, () => 0, PALE, INK);
-  $("#s1").scrollIntoView({ behavior: calm ? "auto" : "smooth" });
+}
+// ---- Be the stranger: the same lessons, for a person ----
+/** Every word gets its own sign, made from its number. Numbers are dots. */
+function sign(w) {
+  const cv = document.createElement("canvas"), N = 5; let x = Math.imul(w + 77, 2654435761) >>> 0; const on = Array.from({ length: 15 }, () => { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return x >>> 31; }); if (w > 999) on[7] = 1;
+  if (w < 1000) plot(cv, 2 * w - 1, 5, (a, b) => b === 2 && a % 2 === 0); else plot(cv, N, N, (a, b) => on[Math.min(a, N - 1 - a) * 5 + b]); cv.className = "sign"; cv.style.aspectRatio = cv.width + "/" + cv.height; return cv;
+}
+const ROUNDS = [["person", "person", "not person and triangle"], ["circle", "circle", "not circle and square"], ["square", "square", "not square and circle"], ["small", "small square", "not small square and big square"], ["big", "big person", "not big person and small person"], ["not", "not circle", "circle"], ["inside", "person inside square", "not person inside square and person and square"], ["above", "circle above person", "not circle above person and person above circle"], ["grows", "person grows", "not person grows and person goes"], ["ends", "circle ends", "not circle ends and circle comes"]];
+$("#play").onclick = () => {
+  if (!mind) read(); $("#you").hidden = false; const all = [...lang.pictures, ...lang.changes].map((e) => ({ s: e[0].map(lang.value), e })), find = (t) => mind.book.find((b) => word(b.word) === t).word, say = (t) => t.split(" ").map(find); let at = 0, right = 0; const seen = new Set();
+  const signs = (s) => box("signs", ...s.map(sign)), views = (l) => box("scenes", ...(l[1] ? [little(l[0]), el("span", "then"), little(l[1])] : [little(l[0])]));
+  const next = () => {
+    if (at === ROUNDS.length) { $("#round").textContent = ""; $("#board").replaceChildren(el("p", `You understood ${right} of ${ROUNDS.length}. ${right === ROUNDS.length ? "You learned a language that nobody explained to you." : right > 6 ? "Most of a language, and nobody explained it to you." : "Not easy, without anyone to ask."}`, "big"), el("p", "This is what the signs mean:"), box("key2", ...ROUNDS.map(([w]) => box("signs", sign(find(w)), el("span", w))))); return; }
+    const [w, yes, no] = ROUNDS[at], c = find(w); seen.add(c); const mine = all.filter((x) => x.s.includes(c)), known = mine.filter((x) => x.s.every((v) => v < 1000 || seen.has(v))), show = [...known, ...mine.filter((x) => !known.includes(x)).sort((a, b) => a.s.length - b.s.length)].slice(0, 3), S = Math.floor(Math.random() * 1e6) + 1, a = drawn(say(yes), S), b = drawn(say(no), S + 1), flip = Math.random() < 0.5; if (!a || !b) { at++; return next(); }
+    const choose = (d, ok) => { const k = document.createElement("button"); k.className = "choice"; k.setAttribute("aria-label", "This picture"); k.append(views([d.pic, d.after].filter(Boolean))); k.onclick = () => { if (ok) right++; for (const x of opts) x.disabled = true; k.classList.add(ok ? "ok" : "no"); told.textContent = ok ? "Right." : "It was the other one."; more.hidden = false; more.focus(); at++; }; return k; };
+    const opts = [choose(a, true), choose(b, false)]; if (flip) opts.reverse(); const told = el("p", "", "big"), more = el("button", at + 1 === ROUNDS.length ? "See the result" : "Next sign"); told.setAttribute("aria-live", "polite"); more.hidden = true; more.onclick = () => { next(); $("#you").scrollIntoView({ behavior: calm ? "auto" : "smooth" }); };
+    $("#round").textContent = `Sign ${at + 1} of ${ROUNDS.length}`;
+    $("#board").replaceChildren(box("pairs", ...show.map(({ s, e }) => { const [y, n] = e.length === 3 ? [[e[1]], [e[2]]] : [[e[1], e[2]], [e[3], e[4]]]; return box("pair", signs(s), box("two", box("side", views(y), el("small", "fits")), box("side", views(n), el("small", "does not fit")))); })), box("ask", el("b", "Which one fits?"), signs(say(yes)), box("two", ...opts), told, more));
+  };
+  next(); $("#you").scrollIntoView({ behavior: calm ? "auto" : "smooth" });
 };
 const save = (blob, name) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5e3); };
 $("#hurt").onclick = () => {
   const m = [...marks], len = Math.floor(m.length / 3), from = Math.floor(Math.random() * (m.length - len)); m.fill(0, from, from + len);
   const cv = $("#burnt"), w = 720, h = Math.ceil(m.length / w); cv.hidden = false; plot(cv, w, h, (x, y) => m[y * w + x]); let r = null, fixed = 0; try { r = readLetter(m, (k, v) => { if (k === "copies") fixed = v.repaired; }); } catch { /* told below */ }
   $("#healed").textContent = r ? `${n(len)} marks are gone. The stranger compared the copies, repaired ${n(fixed)} marks and read the letter again, above.` : "This time the stranger could not read it."; if (r) paint($("#letter"), r, true); };
-let mine = null, mind = null;
+let mine = null, mind = null, lang = null;
 function little(p) { const cv = document.createElement("canvas"); plot(cv, p[0].length, p.length, (x, y) => p[y][x], PALE, INK); return cv; }
 const box = (cls, ...kids) => { const d = document.createElement("div"); d.className = cls; d.append(...kids); return d; }, el = (t, text, cls = "") => Object.assign(document.createElement(t), { textContent: text, className: cls }), gloss = (s) => s.map(word).join(" ");
 const scenes = (d) => (d.after ? [little(d.pic), el("span", "then"), little(d.after)] : [little(d.pic)]);
 function learn(r) {
-  mind = understand(r.language, r.value); const all = [...r.language.pictures, ...r.language.changes, ...r.language.names.filter((e) => e.length > 1)].map((e) => ({ s: e[0].map(r.value), e }));
+  lang = { ...r.language, value: r.value }; mind = understand(r.language, r.value); const all = [...r.language.pictures, ...r.language.changes, ...r.language.names.filter((e) => e.length > 1)].map((e) => ({ s: e[0].map(r.value), e }));
   const show = (w) => { const b = mind.book.find((x) => x.word === w), mineOnly = all.filter((x) => x.s.includes(w) && x.s.every((v) => v < 1000 || mind.book.findIndex((x) => x.word === v) <= mind.book.indexOf(b)));
     $("#entry").replaceChildren(el("p", b.by ? `This word is explained with words the stranger already knows: “${word(w)} means ${gloss(b.by)}”.${b.examples ? " A few pictures show what “means” does." : " It gets no picture at all."}` : `${n(b.tried)} meanings were possible. After ${b.examples} examples, 1 is left.`), box("pairs", ...mineOnly.slice(0, 6).map(({ s, e }) => { const [yes, no] = e.length === 3 ? [[e[1]], [e[2]]] : [[e[1], e[2]], [e[3], e[4]]], side = (l, t) => box("side", box("scenes", ...(l[1] ? [little(l[0]), el("span", "then"), little(l[1])] : [little(l[0])])), el("small", t)); return box("pair", el("b", gloss(s)), box("two", side(yes, "fits"), side(no, "does not fit"))); })));
     for (const c of $("#dict").children) c.setAttribute("aria-pressed", c.dataset.w == w); };

@@ -1,7 +1,7 @@
 <!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Dear Stranger</title>
 <meta name="claude:search" content="An interactive explainer on gold about a file that teaches its own reader. Press a button to watch a program that knows nothing work out rows, numbers, one machine rule and then a drawn letter from raw marks. You can write your own letter with words and a picture. Like the Voyager golden record or an Arecibo message.">
 <meta name=description content="A file that teaches its own reader. No shared language, no manual, no software needed."><style>/*CSS*/</style></head><body>
-<header><canvas id=wall aria-hidden=true></canvas><div class=in><h1>Dear Stranger</h1><p class=lead>A letter for someone who shares nothing with us. No language, no alphabet, no computer. It teaches its own reader.</p><button id=go>Read it as a stranger</button></div></header>
+<header><canvas id=wall aria-hidden=true></canvas><div class=in><h1>Dear Stranger</h1><p class=lead>A letter for someone who shares nothing with us. No language, no alphabet, no computer. It teaches its own reader.</p><p class=row><button id=go>Read it as a stranger</button><button id=play class=quiet>Be the stranger yourself</button></p></div></header>
 <main>
 <section id=why><p>Almost everything we know now lives in files. Without the right software, a file is only a long row of marks. In a thousand years, who will have the software?</p><p>This file does not need any. Everything a reader has to know is taught inside it, by examples, and the reader can check each step.</p></section>
 <ol id=steps hidden>
@@ -14,6 +14,7 @@
 <li id=says><h2>Understand it</h2><p>Then comes a second message, only in the new words. The stranger has never seen these sentences. It drew each of them itself:</p><div id=story></div></li>
 </ol>
 <section id=talk hidden><h2>Talk to the stranger</h2><p>Put words together. It will draw what it understands.</p><p id=line class=line></p><div id=keys class=chips></div><p class=row><button id=ask2>Draw it</button><button id=back class=quiet>Take one away</button></p><p id=reply aria-live=polite></p><div id=drawing class=scenes></div></section>
+<section id=you hidden><h2>Be the stranger</h2><p>Now it is your turn. These signs are the words of the letter, and nobody will tell you what they mean. Look at the examples, then choose the picture that fits.</p><p id=round class=soft></p><div id=board></div></section>
 <section id=own><h2>Write your own</h2><p>What would you tell someone you will never meet? Your letter stays on your device.</p>
 <label for=t>Your words</label><textarea id=t rows=5 maxlength=1500>Dear stranger,
 hello from me.</textarea><label for=f>A picture, if you like</label><input type=file id=f accept="image/*"><button id=make>Make the letter</button><p id=msg aria-live=polite></p>
