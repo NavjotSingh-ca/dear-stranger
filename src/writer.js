@@ -14,8 +14,10 @@ export function practice() {
   ];
   return progs.map(({ code }) => { const o = runToEnd(code, 0); let top = code.length; while (o.m[top]) top++; return [[0, ...code], [o.pc, ...o.m.subarray(0, top)]]; });
 }
+/** Rows of the word chapters: numbers and rows of a picture look the same, as everywhere in the file. */
+const rowsOf = (parts) => parts.map((p) => p.map(row));
 /** words: the picture, 16 dots per word. Gives a flat list of 0 and 1. The whole letter comes three times, so damage can be repaired. */
-export function writeLetter(words, lessons, copies = 3) {
+export function writeLetter(words, lessons, { copies = 3, language = null } = {}) {
   const { code, labels } = letterProgram(words); if (labels.result + words.length > 65000) throw new Error("This letter is too long");
   if (!words[0] && !words[1]) throw new Error("A letter must begin with marks");
   const out = [], put = (...rows) => rows.forEach((r) => { for (const b of r) out.push(b); });
@@ -24,6 +26,7 @@ export function writeLetter(words, lessons, copies = 3) {
   chapter(lessons.adding.map(([a, b]) => [[row(a)], [row(b)], [row((a + b) & 0xffff)]]));
   chapter(lessons.steps.map((s) => { const m = Uint16Array.from(s.slice(1)), pc = step(m, s[0]); return [s.map(row), [row(pc), ...[...m].map(row)]]; }));
   chapter(practice().map((p) => p.map((x) => x.map(row))));
+  if (language) for (const c of [language.pictures, language.changes, language.questions, language.message]) chapter(c.map(rowsOf));
   chapter([[[row(0), ...code.map(row)], words.slice(0, 160).map(row)]]);
   put(GAP); return Array.from({ length: copies }, () => out).flat();
 }

@@ -8,13 +8,14 @@ Almost everything we know lives in files, and a file without the right software 
 
 ## How a letter works
 
-A letter is one row of 0s and 1s. In it are five chapters:
+A letter is one row of 0s and 1s. In it are these chapters:
 
 1. **Counting.** Amounts of marks, each next to its number.
 2. **Sums.** They leave only one way to read the numbers.
 3. **One rule.** Small lists of numbers, before and after one step of a very simple machine.
 4. **Practice.** Small programs with their start and their end, so the reader can check that it understood.
-5. **The letter.** A program that unpacks itself into a picture.
+5. **Words.** Sentences with pictures: one picture fits, the other does not. This teaches 20 words, such as *person*, *inside*, *not* and *becomes*, and how to put them together. Then come questions to check it, and a message in the new words.
+6. **The letter.** A program that unpacks itself into a picture.
 
 The whole letter is written three times. The stranger notices this, and the copies repair each other. In our tests it opened perfectly in 40 of 40 tries with a third of it wiped out in one stretch, in 39 of 40 with 100 marks changed at random, and in 30 of 40 with 300.
 
@@ -23,10 +24,17 @@ The whole letter is written three times. The stranger notices this, and the copi
 Old ideas, joined for the first time as far as we know:
 
 - **Teaching with proof.** A program builds 1,836,380,160 rules that a reader could mistake for the right one. It looks for examples that rule them out, until one rule is left. Four examples are enough, and none of the four can be left out.
-- **A real stranger.** [`src/stranger.js`](src/stranger.js) gets only the marks. It imports nothing from the writer, and a test checks that.
+- **The same for words.** For each word the stranger can think of 3,863 meanings (13,520 for the first word). The search adds pictures until one is left. 79 examples teach all 20 words.
+- **A real stranger.** [`src/stranger.js`](src/stranger.js) and [`src/understand.js`](src/understand.js) get only the marks. They import nothing from the writer, and a test checks that.
 - **Checks on the way.** The reader never has to trust us. Each chapter shows whether the one before was understood.
 
 If you know earlier work that does this, please open an issue. We would like to name it.
+
+## Does it really understand?
+
+After the 79 examples we gave the stranger 20,000 random new sentences with new pictures, and 3,536 pairs of pictures where something changes. Each time it had to say whether the sentence is true. It agreed with us every time.
+
+It can also go the other way: it reads a new sentence and draws a picture for it. You can [talk to it](https://navjotsingh-ca.github.io/dear-stranger/).
 
 ## Try it
 
@@ -34,7 +42,7 @@ You need Node.js 18 or newer:
 
 ```bash
 npx -y github:NavjotSingh-ca/dear-stranger read letters/first.txt out.png
-npx -y github:NavjotSingh-ca/dear-stranger write picture.png letter.txt
+npx -y github:NavjotSingh-ca/dear-stranger write picture.png letter.txt --words
 ```
 
 The picture must be a multiple of 16 dots wide, such as 256. Light dots become marks.
@@ -42,6 +50,8 @@ The picture must be a multiple of 16 dots wide, such as 256. Light dots become m
 ## What we take for granted
 
 The reader can see marks, notice what repeats, calculate, and try out simple rules. We also wrote the stranger, so it knows what kind of thing to look for: rows, gaps, amounts, sums and a machine that changes one number at a time. "Only one rule fits" means one of the rules our search can build.
+
+For words, it takes for granted that a sentence fits one of the two pictures, that words keep their meaning, and the kinds of things a word can be about: how a thing looks, where it is, how many there are and how it changes.
 
 So this shows that the lessons are clear, not that any mind would understand them. For that we need readers who were told nothing (see below). **Give [`letters/first.txt`](letters/first.txt) to someone, or to an AI, without explaining it, and tell us how far they got.**
 
@@ -53,13 +63,13 @@ So this shows that the lessons are clear, not that any mind would understand the
 | ChatGPT, three tries (22 December 2026) | Not read. It noticed that rows of 36 and 72 marks show a pattern (the real length is 18), and said honestly that it had no answer |
 | Another AI (22 December 2026) | Wrong. It said the picture is 93 marks wide, which does not even divide the file |
 
-Two things to keep in mind. The reader that succeeded belongs to the same family as the AI that helped write the letter, so they may think alike. And these AIs have read human books: they know what counting and computers are. They read the first version of the letter, which held the message once instead of three times.
+Two things to keep in mind. The reader that succeeded belongs to the same family as the AI that helped write the letter, so they may think alike. And these AIs have read human books: they know what counting and computers are. They read the first version of the letter, without the words and with the message once instead of three times.
 
 `tools/blind.mjs` runs this test with other models. It gives them the marks and a closed-off computer, and nothing else.
 
 ## Not solved yet
 
-- The words in the first letter are English. A stranger gets the picture, not the language.
+- The big letter is in English, which the stranger can't read. Its 20 words are about shapes, places and simple changes. "Why" and "hope" are far away.
 - If marks are cut out, so that everything after them moves up, the letter can't be read.
 - A letter has room for about 65,000 numbers of 16 marks.
 
@@ -73,6 +83,6 @@ Two things to keep in mind. The reader that succeeded belongs to the same family
 
 ## Work on it
 
-`npm test` runs the checks. `npm run teach` searches for the lessons again. `python3 tools/draw.py font.ttf` draws the first letter, and `npm run site` builds the page (it needs `esbuild`).
+`npm test` runs the checks. `npm run teach` and `npm run teach-words` search for the lessons again. `python3 tools/draw.py font.ttf` draws the first letter, and `npm run site` builds the page (it needs `esbuild`).
 
 Made with AI (Claude), and no other person has reviewed it yet. Code: [MIT](LICENSE). The first letter: free to use for anything. Fonts: SIL Open Font License.

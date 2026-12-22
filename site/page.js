@@ -1,4 +1,4 @@
-import { readLetter } from "../src/stranger.js"; import { writeLetter } from "../src/writer.js"; import lessons from "../src/lessons.json"; import first from "../letters/first.txt";
+import { readLetter } from "../src/stranger.js"; import { writeLetter } from "../src/writer.js"; import lessons from "../src/lessons.json"; import once from "../site/.once.txt"; import { understand, imagine, holds } from "../src/understand.js"; import { word } from "../src/words.js"; const first = once.repeat(3);
 const $ = (s) => document.querySelector(s), n = (x) => x.toLocaleString("en"), marks = Uint8Array.from(first, Number), INK = [42, 26, 0], PALE = [242, 216, 133], calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 function plot(cv, w, h, dot, on = INK, off) { cv.width = w; cv.height = h; const g = cv.getContext("2d"), im = g.createImageData(w, h); for (let i = 0; i < w * h; i++) { const v = dot(i % w, (i / w) | 0), c = v ? on : off; if (c) im.data.set([...c, 255], i * 4); } g.putImageData(im, 0, 0); }
 function wall() { const cv = $("#wall"), s = 5, w = Math.ceil(cv.clientWidth / s), h = Math.ceil(cv.clientHeight / s); plot(cv, w, h, (x, y) => marks[y * w + x]); }
@@ -9,7 +9,7 @@ const range = $("#s1 input"), show1 = () => { $("#s1 output").value = range.valu
 function paint(cv, r, live) { const h = r.height; plot(cv, r.width, h, () => 0, PALE, INK); const g = cv.getContext("2d"), draw = (a, b) => { const im = g.createImageData(r.width, b - a); for (let i = 0; i < r.width * (b - a); i++) im.data.set([...(r.bits[a * r.width + i] ? PALE : INK), 255], i * 4); g.putImageData(im, 0, a); };
   if (!live || calm) return draw(0, h); let y = 0; const go = () => { const b = Math.min(h, y + 5); draw(y, b); y = b; if (y < h) requestAnimationFrame(go); }; go(); }
 $("#go").onclick = () => {
-  const f = {}, r = readLetter([...marks], (k, v) => (f[k] = v)); $("#steps").hidden = false;
+  const f = {}, r = readLetter([...marks], (k, v) => (f[k] = v)); $("#steps").hidden = false; learn(r);
   strips($("#s2 canvas"), 18, 0, 60);
   $("#left").innerHTML = lessons.log.map((l, i) => `<div style="--r:${i + 1}"><dd>${n(l.readings)}</dd><dt>${l.examples ? `after ${l.examples} example${l.examples > 1 ? "s" : ""}` : "before the first example"}</dt></div>`).join("");
   $("#rule").textContent = "The rule: take the first number's place and the second number's place. Subtract what is in the first from what is in the second. If the result is zero or less, go where the third number says. Otherwise go on. That is a complete computer.";
@@ -24,7 +24,24 @@ $("#hurt").onclick = () => {
   const m = [...marks], len = Math.floor(m.length / 3), from = Math.floor(Math.random() * (m.length - len)); m.fill(0, from, from + len);
   const cv = $("#burnt"), w = 720, h = Math.ceil(m.length / w); cv.hidden = false; plot(cv, w, h, (x, y) => m[y * w + x]); let r = null, fixed = 0; try { r = readLetter(m, (k, v) => { if (k === "copies") fixed = v.repaired; }); } catch { /* told below */ }
   $("#healed").textContent = r ? `${n(len)} marks are gone. The stranger compared the copies, repaired ${n(fixed)} marks and read the letter again, above.` : "This time the stranger could not read it."; if (r) paint($("#letter"), r, true); };
-let mine = null;
+let mine = null, mind = null;
+function little(p) { const cv = document.createElement("canvas"); plot(cv, p[0].length, p.length, (x, y) => p[y][x], PALE, INK); return cv; }
+const box = (cls, ...kids) => { const d = document.createElement("div"); d.className = cls; d.append(...kids); return d; }, el = (t, text, cls = "") => Object.assign(document.createElement(t), { textContent: text, className: cls }), gloss = (s) => s.map(word).join(" ");
+const scenes = (d) => (d.after ? [little(d.pic), el("span", "then"), little(d.after)] : [little(d.pic)]);
+function learn(r) {
+  mind = understand(r.language, r.value); const all = [...r.language.pictures, ...r.language.changes].map((e) => ({ s: e[0].map(r.value), e }));
+  const show = (w) => { const b = mind.book.find((x) => x.word === w), mineOnly = all.filter((x) => x.s.includes(w) && x.s.every((v) => v < 1000 || mind.book.findIndex((x) => x.word === v) <= mind.book.indexOf(b)));
+    $("#entry").replaceChildren(el("p", `${n(b.tried)} meanings were possible. After ${b.examples} examples, 1 is left.`), box("pairs", ...mineOnly.slice(0, 6).map(({ s, e }) => { const [yes, no] = e.length === 3 ? [[e[1]], [e[2]]] : [[e[1], e[2]], [e[3], e[4]]], side = (l, t) => box("side", box("scenes", ...(l[1] ? [little(l[0]), el("span", "then"), little(l[1])] : [little(l[0])])), el("small", t)); return box("pair", el("b", gloss(s)), box("two", side(yes, "fits"), side(no, "does not fit"))); })));
+    for (const c of $("#dict").children) c.setAttribute("aria-pressed", c.dataset.w == w); };
+  $("#dict").replaceChildren(...mind.book.map((b) => { const c = el("button", word(b.word), "chip"); c.dataset.w = b.word; c.onclick = () => show(b.word); return c; })); show(mind.book.find((b) => word(b.word) === "inside").word);
+  $("#exam").textContent = `Then comes a test: ${mind.questions} new sentences, each with four pictures. The stranger picked the right picture ${mind.right} times out of ${mind.questions}.`;
+  $("#story").replaceChildren(...mind.message.map((s) => { const d = drawn(s); return box("pair", el("b", gloss(s)), box("scenes", ...(d ? scenes(d) : [el("span", "It could not imagine this one.")]))); }));
+  $("#talk").hidden = false; const say = [], line = () => { $("#line").textContent = say.length ? gloss(say) : "Tap some words"; };
+  $("#keys").replaceChildren(...[1, 2, 3, ...mind.book.map((b) => b.word)].map((w) => { const c = el("button", word(w), "chip"); c.onclick = () => { if (say.length < 12) say.push(w); line(); }; return c; })); $("#back").onclick = () => { say.pop(); line(); };
+  $("#ask2").onclick = () => { if (!say.length) return; $("#reply").textContent = "Thinking"; $("#drawing").replaceChildren(); setTimeout(() => { const still = Object.assign([], { W: 16, H: 22 }), pair = { before: still, after: still, pairs: [] }, reads = [still, pair].some((v) => holds(say, v, mind.words, mind.ways) !== undefined), d = reads ? drawn(say, Math.floor(Math.random() * 1e6) + 1) : null; $("#reply").textContent = !reads ? "The stranger can't read words in this order. Try: small person inside big empty circle." : d ? "" : "The stranger can't imagine a picture where this is true."; if (d) $("#drawing").replaceChildren(...scenes(d)); }, 30); };
+  say.push(...["small", "circle", "inside", "big", "empty", "square"].map((t) => mind.book.find((b) => word(b.word) === t).word)); line(); $("#ask2").onclick();
+}
+const drawn = (s, seed = 1) => imagine(s, mind, mind.sprites, { seed, tries: 40000, pair: s.some((w) => ["change", "turn"].includes(mind.words.get(w)?.sort)) });
 async function compose() {
   await document.fonts.load("600 20px Letter"); const W = 256, cv = document.createElement("canvas"), g = cv.getContext("2d", { willReadFrequently: true }), file = $("#f").files[0], font = "600 17px Letter, sans-serif"; g.font = font;
   const lines = []; for (const para of $("#t").value.trim().split("\n")) { let l = ""; for (const w of para.split(" ")) { if (l && g.measureText(l + " " + w).width > W - 34) { lines.push(l); l = w; } else l = l ? l + " " + w : w; while (g.measureText(l).width > W - 34) { let k = l.length; while (g.measureText(l.slice(0, k)).width > W - 34) k--; lines.push(l.slice(0, k)); l = l.slice(k); } } lines.push(l); }

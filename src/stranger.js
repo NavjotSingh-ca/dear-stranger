@@ -148,7 +148,7 @@ export function readLetter(marks, tell = () => {}) {
   const c = findCopies(marks); tell("copies", c);
   const r = findRows(c.marks); tell("rows", r);
   const { chapters, sizes } = findGaps(r.rows); tell("gaps", { chapters: chapters.map((c) => c.length), sizes });
-  const [counting, adding, steps, practice, letter] = chapters;
+  const [counting, adding, steps, practice, ...more] = chapters, letter = more.pop();
   const num = learnNumbers(counting, adding, r.data); if (num.fits.length !== 1) throw new Error(num.fits.length ? "The numbers can be read in more than one way" : "No way to read the numbers fits"); tell("numbers", { ...num, counting: counting.length, adding: adding.length });
   const val = (row) => row.reduce((a, b, i) => a + b * num.worth[i], 0), nums = (ch) => ch.map((ex) => ex.map((p) => p.map(val)));
   const st = nums(steps), mac = learnMachine(st); if (!mac.count) throw new Error("No rule fits the machine"); tell("machine", { ...mac, examples: st.length, words: inWords(mac.left[0]) });
@@ -160,7 +160,8 @@ export function readLetter(marks, tell = () => {}) {
   const out = o.memory.slice(from, o.top); tell("letter", { steps: o.steps, ms: Date.now() - t0, words: out.length });
   const bits = []; for (const x of out) { let rest = x; const byWorth = num.worth.map((w, i) => [w, i]).sort((a, b) => b[0] - a[0]), row = new Array(r.data).fill(0); for (const [w, i] of byWorth) if (rest >= w) { row[i] = 1; rest -= w; } bits.push(...row); }
   const pic = pictureWidth(bits, r.data); tell("picture", pic);
-  return { ...pic, bits, rule: passing[0], left: mac.count };
+  const [pictures, changes, questions, message] = more; // chapters about words, if there are any: see understand.js
+  return { ...pic, bits, rule: passing[0], left: mac.count, value: val, language: more.length === 4 ? { pictures, changes, questions, message } : null };
 }
 /** Step 6: the result is marks again. How wide is it? Rows of a picture look like the row above, so try each width. */
 export function pictureWidth(bits, unit) {

@@ -11,15 +11,15 @@ You have a computer without internet. To use it, reply with one block that start
 const truth = readPng(readFileSync("letters/first.png"));
 function score(file) { try { const p = readPng(readFileSync(file)); if (p.width !== truth.width || Math.abs(p.height - truth.height) > 8) return `another size (${p.width} by ${p.height})`; let same = 0; const n = Math.min(p.dots.length, truth.dots.length); for (let i = 0; i < n; i++) same += p.dots[i] === truth.dots[i]; const s = Math.max(same, n - same) / n; return s > 0.999 ? "RIGHT" : `${(s * 100).toFixed(1)}% of the dots are right`; } catch (e) { return "not a readable picture: " + e.message; } }
 async function ask(model, messages) {
-  for (let i = 0; i < 6; i++) {
-    const r = await fetch(API + "/chat/completions", { method: "POST", headers: { Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ model, messages, max_tokens: 12000 }), signal: AbortSignal.timeout(400000) }).catch((e) => ({ ok: false, status: e.name, text: async () => "" }));
-    if (r.ok) { const j = await r.json(), t = j.choices?.[0]?.message?.content; if (t) return t; console.log("   empty answer", JSON.stringify(j.error ?? j.choices?.[0]?.finish_reason ?? "").slice(0, 200)); } else { console.log("   status", r.status, (await r.text()).slice(0, 200)); if (r.status === 401 || r.status === 402 || r.status === 404) return null; }
+  for (let i = 0; i < 8; i++) try {
+    const r = await fetch(API + "/chat/completions", { method: "POST", headers: { Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ model, messages, max_tokens: 12000 }), signal: AbortSignal.timeout(600000) });
+    if (r.ok) { const j = await r.json(), t = j.choices?.[0]?.message?.content; if (t) return t; console.log("   empty answer", JSON.stringify(j.error ?? j.choices?.[0]?.finish_reason ?? "").slice(0, 200)); } else { console.log("   status", r.status, (await r.text()).slice(0, 200)); if (r.status === 400 || r.status === 401 || r.status === 402 || r.status === 404) return null; }
     await wait(20 * (i + 1));
-  }
+  } catch (e) { console.log("   no answer:", String(e.message).slice(0, 100)); }
   return null;
 }
 let models = process.argv.slice(2).flatMap((x) => x.split(/[\s,]+/)).filter(Boolean);
-if (!models.length) { const all = (await (await fetch(API + "/models")).json()).data.filter((m) => m.id.endsWith(":free") && m.context_length >= 100000).sort((a, b) => (b.created ?? 0) - (a.created ?? 0)); console.log("Free models:", all.map((m) => m.id).join(", ")); models = all.slice(0, 5).map((m) => m.id); }
+if (!models.length) { const all = (await (await fetch(API + "/models")).json()).data.filter((m) => m.id.endsWith(":free") && !m.id.startsWith("~") && !/toolcall|guard|safety|embed|vl|omni|-\d(\.\d)?b/.test(m.id) && m.context_length >= 100000).sort((a, b) => (b.created ?? 0) - (a.created ?? 0)); console.log("Free models:", all.map((m) => m.id).join(", ")); models = all.slice(0, 8).map((m) => m.id); }
 if (models.some((m) => !m.endsWith(":free"))) { console.error("Only free models, please"); process.exit(1); }
 mkdirSync("readers", { recursive: true });
 for (const model of models) {
