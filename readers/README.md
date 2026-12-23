@@ -10,15 +10,13 @@ They were also asked not to look at any other file, not to search the web, and t
 
 With two new small chapters: taking away, and places in a list. Five times Claude Sonnet, each in a fresh context. **Three read the letter, two did not.** The three pictures are the same as the original in every dot. None of the five learned the words.
 
-> **Reader 1, read it.** 3 5 65534 shows that numbers wrap around at 16 bits. [...] My first emulator runs gave wrong results: memory was too short, and I loaded the rest of the message into memory. [...] The picture only appeared once everything after the program was zero.
+What they reported, in short. These are our summaries, except the words in quotation marks.
 
-> **Reader 2, read it.** Small tables of numbered cells, e.g. [9 4 7 1] with index/value pairs. Step-by-step memory snapshots of a tiny machine. [...] Seven snapshot pairs match this rule exactly, including a 6×7=42 multiplication.
-
-> **Reader 3, read it.** I first tried 95-wide and other row widths and a raw bitmap of the 4,310-word item. Neither was meaningful, because that item is code and data, not a bitmap.
-
-> **Reader 4, not read.** I could not decode the dense middle section [...]. I do not know whether those blocks are letters, tiles of a picture, or instructions.
-
-> **Reader 5, not read.** The meaning of its content is mostly not worked out. [...] It is number data, not an image.
+- **Reader 1, read it.** Learned from 3 5 65534 that numbers wrap around at 16 bits. The first runs of the machine went wrong because the memory was too short and the rest of the message was loaded into it. The picture came once everything after the program was zero.
+- **Reader 2, read it.** Worked the machine out from the practice: "Seven snapshot pairs match this rule exactly, including a 6×7=42 multiplication."
+- **Reader 3, read it.** First tried other row widths, and the long item as a picture. Then saw that the item is code and data.
+- **Reader 4, not read.** Could not tell whether the middle part was letters, pieces of a picture or instructions.
+- **Reader 5, not read.** Decided that it was number data and not a picture, and did not find out what most of it means.
 
 What sets them apart: the readers who opened it turned the rows into numbers and read them as lists. The others kept looking at the rows as pictures.
 
