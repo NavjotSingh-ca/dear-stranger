@@ -191,10 +191,17 @@ function readOnce(c, tell) {
   const r = findRows(c.marks); tell("rows", r);
   const { chapters, sizes } = findGaps(r.rows); tell("gaps", { chapters: chapters.map((c) => c.length), sizes });
   if (chapters.length < 5) throw new Error("Some chapters of the letter are missing");
-  const [counting, adding, steps, practice, ...more] = chapters, at = more.findIndex((c) => c.length === 1 && c[0].length === 2), letter = more.splice(at < 0 ? more.length - 1 : at, 1)[0]; // one long example: a start, and how its end begins
+  // Between the sums and the machine: taking away, and places in a list. Older letters do not have these two.
+  const [counting, adding, ...rest] = chapters, three = (c) => c.every((ex) => ex.length === 3), taking = three(rest[0]) ? rest.shift() : null, places = three(rest[0]) ? rest.shift() : null;
+  if (rest.length < 3) throw new Error("Some chapters of the letter are missing");
+  const [steps, practice, ...more] = rest, at = more.findIndex((c) => c.length === 1 && c[0].length === 2), letter = more.splice(at < 0 ? more.length - 1 : at, 1)[0]; // one long example: a start, and how its end begins
  
   const num = learnNumbers(counting, adding, r.data); if (num.fits.length !== 1) throw new Error(num.fits.length ? "The numbers can be read in more than one way" : "No way to read the numbers fits"); tell("numbers", { ...num, counting: counting.length, adding: adding.length });
   const val = (row) => row.reduce((a, b, i) => a + b * num.worth[i], 0), nums = (ch) => ch.map((ex) => ex.map((p) => p.map(val)));
+  if (taking || places) {
+    const away = nums(taking ?? []), lists = nums(places ?? []); if (!away.every(([[a], [b], [c]]) => ((a - b) & M) === c)) throw new Error("The third number is not what is left"); if (!lists.every(([list, [k], [v]]) => list[k] === v)) throw new Error("The numbers do not show places in the lists");
+    tell("lists", { taking: away.length, places: lists.length });
+  }
   const st = nums(steps), mac = learnMachine(st); if (!mac.count) throw new Error("No rule fits the machine"); tell("machine", { ...mac, examples: st.length, words: inWords(mac.left[0]) });
   const works = (rule, [start, end]) => { const o = run(rule, start, { limit: 1e7 }), got = [o.pc, ...o.memory.subarray(0, end.length - 1)]; return o.stopped && end.every((x, i) => (rule.layout.pcLast ? [...got.slice(1), got[0]] : got)[i] === x); };
   const pr = nums(practice), passing = mac.left.filter((rule) => pr.every((p) => works(rule, p))); if (!passing.length) throw new Error("The practice runs come out wrong"); tell("practice", { runs: pr.length, passing: passing.length });

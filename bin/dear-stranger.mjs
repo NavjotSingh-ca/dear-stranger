@@ -23,7 +23,8 @@ try {
     const r = readLetter([...text].map(Number), (step, f) => console.log({
       copies: () => `Copies: the message is there ${f.copies === 1 ? "once" : f.copies + " times"}. ${n(f.repaired)} damaged marks repaired.`,
       rows: () => `Rows: every ${f.width} marks something repeats. ${f.data} columns carry the message.`, gaps: () => `Gaps: ${f.chapters.length} chapters, with ${f.chapters.join(", ")} examples.`,
-      numbers: () => `Numbers: ${f.counting} rows of counting and ${f.adding} sums leave 1 way to read them.`, machine: () => `Machine: ${n(f.tried)} possible rules tried on ${f.examples} examples. ${f.count} fits.`,
+      numbers: () => `Numbers: ${f.counting} rows of counting and ${f.adding} sums leave 1 way to read them.`, lists: () => `Lists: ${f.taking} times something is taken away, and ${f.places} times a number shows a place in a list. The first place is 0.`,
+      machine: () => `Machine: ${n(f.tried)} possible rules tried on ${f.examples} examples. ${f.count} fits.`,
       practice: () => `Practice: ${f.runs} small programs end exactly as shown.`, letter: () => `Letter: the program stops after ${n(f.steps)} steps.`, picture: () => `Picture: ${f.width} by ${f.height} dots.`,
     }[step]()));
     if (r.language) { const u = understand(r.language, r.value); console.log(`Words: ${u.book.length} words learned from pictures. ${u.right} of ${u.questions} questions right.\nThe letter also says, in those words: ${u.message.map((m) => m.map(word).join(" ")).join(". ")}.`); }

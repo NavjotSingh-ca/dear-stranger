@@ -25,6 +25,9 @@ export function writeLetter(words, lessons, { copies = 3, language = null } = {}
   const chapter = (examples, first) => { if (!first) put(GAP, GAP, GAP); examples.forEach((parts, i) => { if (i) put(GAP, GAP); parts.forEach((p, k) => { if (k) put(GAP); put(...p); }); }); };
   chapter(lessons.counting.map((n) => [[amount(n)], [row(n)]]), true);
   chapter(lessons.adding.map(([a, b]) => [[row(a)], [row(b)], [row((a + b) & 0xffff)]]));
+  // Taking away, down to nothing and once below it. Then lists: a list, a place in it, and what stands there. The first place is 0.
+  chapter(lessons.taking.map(([a, b]) => [[row(a)], [row(b)], [row((a - b) & 0xffff)]]));
+  chapter(lessons.places.map(([list, k]) => [list.map(row), [row(k)], [row(list[k])]]));
   // Easy steps first: a small program at work, where each example goes on where the last one ended. Then those that leave only one rule.
   chapter([...lessons.easy, ...lessons.steps].map((s) => { const m = Uint16Array.from(s.slice(1)), pc = step(m, s[0]); return [s.map(row), [row(pc), ...[...m].map(row)]]; }));
   chapter(practice().map((p) => p.map((x) => x.map(row))));

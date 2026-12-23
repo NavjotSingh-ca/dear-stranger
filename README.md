@@ -12,11 +12,13 @@ A letter is one row of 0s and 1s. In it are these chapters:
 
 1. **Counting.** Amounts of marks, each next to its number.
 2. **Sums.** They leave only one way to read the numbers.
-3. **One rule.** Small lists of numbers, before and after one step of a very simple machine. First eight easy steps in a row, where one number goes 7, 5, 3, 1. Then four that settle what the easy ones leave open.
-4. **Practice.** Small programs with their start and their end, so the reader can check that it understood.
-5. **The letter.** A program that unpacks itself into a picture, and how that picture begins.
-6. **Words.** Sentences with pictures: one picture fits, the other does not. This teaches 20 words, such as *person*, *inside*, *not* and *becomes*, and how to put them together. Then come questions to check it.
-7. **Words from words.** "Child means small person." Five more words are explained with words, three of them without any picture. Then comes a short story in the new words: *sun above world. child comes. child above world. child inside house. child grows. adult and 1 child. adult goes. adult ends. child comes.*
+3. **Taking away.** Down to nothing, and once below it.
+4. **Places.** A small list, a place in it, and what stands there. The first place is 0.
+5. **One rule.** Small lists of numbers, before and after one step of a very simple machine. First eight easy steps in a row, where one number goes 7, 5, 3, 1. Then four that settle what the easy ones leave open.
+6. **Practice.** Small programs with their start and their end, so the reader can check that it understood.
+7. **The letter.** A program that unpacks itself into a picture, and how that picture begins.
+8. **Words.** Sentences with pictures: one picture fits, the other does not. This teaches 20 words, such as *person*, *inside*, *not* and *becomes*, and how to put them together. Then come questions to check it.
+9. **Words from words.** "Child means small person." Five more words are explained with words, three of them without any picture. Then comes a short story in the new words: *sun above world. child comes. child above world. child inside house. child grows. adult and 1 child. adult goes. adult ends. child comes.*
 
 The whole letter is written three times. The stranger notices this, and the copies repair each other. In our tests it opened perfectly in 40 of 40 tries with a third of it wiped out in one stretch, and in 40 of 40 with 100 marks changed at random. Marks can also be cut out, so that everything after them moves up: it opened in 29 of 30 tries with five small cuts, and in 25 of 30 with 30,000 marks cut out at once.
 
@@ -24,7 +26,7 @@ The whole letter is written three times. The stranger notices this, and the copi
 
 The whole letter, with its three copies, fits on one A4 page: [`letters/first.pdf`](letters/first.pdf). Each mark is a dot of about a quarter of a millimetre. The three copies stand at different heights, so a tear across the page does not hit the same place in all of them.
 
-<img src="docs/sheet.png" width="420" alt="The letter as 32 columns of small dots. Between the numbers you can see small people, circles, squares and triangles">
+<img src="docs/sheet.png" width="420" alt="The letter as 34 columns of small dots. Between the numbers you can see small people, circles, squares and triangles">
 
 The marks come back from a scan. We tested this with ten scans made by a computer: turned by up to 2.5 degrees, blurred, noisy, with a 6 cm hole, a 4 cm ink stain, two torn corners, and a tear across the page. All ten gave back the full picture.
 
@@ -72,15 +74,16 @@ So this shows that the lessons are clear, not that any mind would understand the
 
 ## Readers who were told nothing
 
-**It worked.** On 22 December 2026 we gave the fourth version of the letter to three fresh AIs, with nothing but the marks. One read everything: the picture, all 25 words, the questions, and the story at the end. It even said what it thinks the story means: "a life cycle (birth, growing up, a parent, leaving or dying, a new birth)". Another read the picture and left the words aside. The third did not get past the counting. [Their reports](readers/README.md) are here.
+**It worked, about half of the time.** On 22 December 2026 we gave the letter to twelve fresh AIs, each with nothing but the marks. Six of them opened it, and every one of those six pictures is right in every dot. One of the six also learned all 25 words, answered the questions and read the story at the end. It even said what it thinks the story means: "a life cycle (birth, growing up, a parent, leaving or dying, a new birth)". [What they said](readers/README.md) is here.
 
-This is not proof that anyone could read it. All three belong to the same family as the AI that helped write the letter, and AIs know human books. AIs from other makers have found the rows and the copies so far, but not the machine.
+This is not proof that anyone could read it. All twelve are Claudes, the same family as the AI that helped write the letter, and AIs know human books. AIs from other makers have found the rows and the copies so far, but not the machine.
 
 | Reader | Result |
 | --- | --- |
-| Claude Opus 5.6, fourth version | Read everything, in 9 minutes: the picture with every dot right, 25 of 25 words, 8 of 8 questions, and the story |
-| Claude Sonnet, fourth version | Read the picture with every dot right, in under 4 minutes. Did not try the words |
-| Claude Sonnet, fourth version, another try | Not read. Rows, copies, counting and the kinds of pictures |
+| Claude Opus 5.6, fourth version | Read everything: the picture, 25 of 25 words, 8 of 8 questions, and the story |
+| Claude Sonnet, fifth version, five tries | Three opened the letter and read the picture. Two did not. None tried the words |
+| Claude Sonnet, fourth version, five tries | Two opened the letter and read the picture. Three did not |
+| Claude Haiku, fourth version | Not read. It found the rows of 19 |
 | Claude Sonnet, third version, told nothing (22 December 2026) | Partly. It found the rows of 19, the three copies, the counting, the sums and the small pictures. It did not see that the third chapter shows a machine, so it could not open the letter, and said so |
 | Claude Haiku, third version, told nothing | It found the rows of 19 and saw circles, squares, triangles and stick figures. It got no further, and said so |
 | Claude, in a new chat, first version (22 December 2026) | Read everything: rows, numbers, the rule, the practice runs and the full picture |
@@ -98,6 +101,8 @@ This is not proof that anyone could read it. All three belong to the same family
 **What we changed because of them.** The second version was 590,490 marks long, which happens to be 729 × 810. That looks like the size of a picture, and it led two readers away. The Arecibo message of 1974 had solved this: its length is a product of two primes, so there is almost nothing to choose from. Now a row has 19 marks and a copy has a prime number of rows. The third version had 639,141 marks, which is 3 × 19 × 11,213. It helped one of three readers. The other two simply took the square root of the length. Our question had also told them to "save the result as a picture", which may have pushed them that way, so we changed that too.
 
 Two fresh Claudes then found the rows and the copies, but both went from the sums straight to the little pictures, and did not see that the chapter in between shows a machine. So in the fourth version that chapter begins with easy steps, and the letter comes right after it, before the pictures. That letter has 649,401 marks.
+
+Those who still got lost saw lists such as 7 6 3 8 8 0, but not that a number can stand for a place in the list. So the fifth version teaches that first, with taking away before it. Three of five Sonnets read it, instead of two of five. That is too few tries to say that it helped. The first letter now has 658,293 marks.
 
 `tools/blind.mjs` runs this test with other models. It gives them the marks and a closed-off computer, and nothing else.
 

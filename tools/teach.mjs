@@ -25,7 +25,7 @@ if (process.argv[1].endsWith("teach.mjs")) {
   }
   console.log(left.left.map((r) => JSON.stringify([r.layout, r.op, r.a, r.b, r.to, r.when, r.target, r.next])).join("\n"));
   const without = steps.map((_, i) => wrong(learnMachine(steps.filter((_, j) => j !== i)).left).length); console.log("wrong readings if one example is left out:", without);
-  writeFileSync(new URL("../src/lessons.json", import.meta.url), JSON.stringify({ counting, adding, easy: easy(), steps: steps.map((s) => s[0]), log: withEasy(steps), same: left.count, without }));
+  writeFileSync(new URL("../src/lessons.json", import.meta.url), JSON.stringify({ counting, adding, taking: [[5, 3], [9, 2], [7, 2], [5, 2], [3, 2], [6, 6], [40, 15], [3, 5]], places: [0, 1, 2, 3].map((k) => [[9, 4, 7, 1], k]).concat([0, 2, 4, 5].map((k) => [[30, 5, 12, 8, 60, 2], k])), easy: easy(), steps: steps.map((s) => s[0]), log: withEasy(steps), same: left.count, without }));
 }
 
 /** Eight steps of a small program that takes 2 away from 9 again and again. Easy to see, but not enough: many rules fit them. */

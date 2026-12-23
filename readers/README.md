@@ -6,6 +6,22 @@ Every reader got the marks and this message, and nothing else:
 
 They were also asked not to look at any other file, not to search the web, and to say what they had to guess. They could use Python. The reports are in their own words, shortened where marked with [...].
 
+## Fifth version of the letter (658,293 marks), 22 December 2026
+
+With two new small chapters: taking away, and places in a list. Five times Claude Sonnet, each in a fresh context. **Three read the letter, two did not.** The three pictures are the same as the original in every dot. None of the five learned the words.
+
+> **Reader 1, read it.** 3 5 65534 shows that numbers wrap around at 16 bits. [...] My first emulator runs gave wrong results: memory was too short, and I loaded the rest of the message into memory. [...] The picture only appeared once everything after the program was zero.
+
+> **Reader 2, read it.** Small tables of numbered cells, e.g. [9 4 7 1] with index/value pairs. Step-by-step memory snapshots of a tiny machine. [...] Seven snapshot pairs match this rule exactly, including a 6×7=42 multiplication.
+
+> **Reader 3, read it.** I first tried 95-wide and other row widths and a raw bitmap of the 4,310-word item. Neither was meaningful, because that item is code and data, not a bitmap.
+
+> **Reader 4, not read.** I could not decode the dense middle section [...]. I do not know whether those blocks are letters, tiles of a picture, or instructions.
+
+> **Reader 5, not read.** The meaning of its content is mostly not worked out. [...] It is number data, not an image.
+
+What sets them apart: the readers who opened it turned the rows into numbers and read them as lists. The others kept looking at the rows as pictures.
+
 ## Fourth version of the letter (649,401 marks), 22 December 2026
 
 ### Claude Opus 5.6, in a fresh context: read everything
@@ -29,11 +45,17 @@ The picture it saved is the same as the original in every dot. It did not try to
 
 > I first took the 16-bit rows for pixels. They are actually data for the program, and the picture only exists after running the program.
 
-### Claude Sonnet, another fresh context: not read
+### Claude Sonnet, four more fresh contexts: one read the letter, three did not
+
+The one that did also got every dot right. From one of the others:
 
 > I could not decode the message and found no picture [...]. I can describe the structure I found, but I don't know what the message says.
 
 It found the three copies, the rows of 19, the counting and the small pictures, but could not make sense of the numbers in between.
+
+### Claude Haiku, in a fresh context: not read
+
+It found the rows of 19 and tried many text encodings.
 
 ## Third version (639,141 marks), 22 December 2026
 
