@@ -97,6 +97,8 @@ This is not proof that anyone could read it. All twelve are Claudes, the same fa
 | Nemotron 3 Ultra and Flint 1.1, third version, with a fairer question | Not read, but both found the right shape: three copies of 11,213 rows of 19 |
 | Nemotron 3 Ultra, fourth version | Not read. It found the three copies and the shape, 11,393 by 19, but took it for a picture of small signs instead of rows of numbers |
 | Flint 1.1, fourth version | Not read. It found that the marks repeat after 216,467, one copy, and then ran out of time (60 minutes) |
+| Nemotron 3 Ultra, fifth version | Not read. It found the marker that starts every row of 19, but took the first lessons for a picture and the rest for noise |
+| Flint 1.1, fifth version | Not read. It searched the marks for ordinary image files until its time ran out (60 minutes) |
 
 "Claude, in a new chat", ChatGPT and the unnamed AI read the first version of the letter, without the words and with the message once instead of three times.
 
