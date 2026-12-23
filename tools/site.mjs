@@ -1,5 +1,5 @@
 // Builds docs/index.html: one file with everything in it. Needs esbuild (npm install esbuild).
-import { readFileSync as r, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync as r, writeFileSync, mkdirSync, copyFileSync } from "node:fs";
 import { createRequire } from "node:module";
 const { buildSync } = createRequire(process.env.ESBUILD ?? import.meta.url)("esbuild"),
   log = JSON.parse(r("src/lessons.json")).log;
@@ -19,6 +19,7 @@ const css = r("site/style.css", "utf8")
   .replace("LETTERFONT", r("site/letter.woff2", "base64"));
 mkdirSync("docs", { recursive: true });
 writeFileSync("docs/.nojekyll", "");
+copyFileSync("site/share.png", "docs/share.png"); // the picture shown when the address is shared
 writeFileSync(
   "docs/index.html",
   r("site/page.html", "utf8")
