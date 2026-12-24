@@ -11,7 +11,7 @@ import { readPng, writePng } from "./png.mjs";
 const HELP = `Dear Stranger: a file that teaches its own reader
 
   dear-stranger write picture.png letter.txt   put a picture in a letter (256 dots wide, or another multiple of 16)
-                                               add --words to teach the 20 words too
+                                               add --words to teach the 25 words too
   dear-stranger read letter.txt picture.png    let the stranger work it out from the marks alone
   dear-stranger print letter.txt sheet.pdf     put the whole letter on one sheet of paper
   dear-stranger scan sheet.png letter.txt      get the marks back from a scan or a sharp photo of that sheet`;
@@ -89,7 +89,10 @@ try {
       writeFileSync(to, writePng(r.width, r.height, r.bits.slice(0, r.width * r.height)));
       console.log("Saved " + to);
     }
-  } else console.log(HELP);
+  } else {
+    console.log(HELP);
+    if (process.argv[2] && !/^(-h|--help|help)$/.test(process.argv[2])) process.exitCode = 1; // not a command, or something is missing
+  }
 } catch (e) {
   console.error(e.message);
   process.exitCode = 1;
